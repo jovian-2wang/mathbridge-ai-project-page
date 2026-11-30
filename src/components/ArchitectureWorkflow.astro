@@ -7,81 +7,157 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
 <section class="prototype" id="architecture-workflow" aria-labelledby="architecture-title">
   <header class="prototype-header">
     <h3 id="architecture-title">Student, teacher, and family views</h3>
-    <a class="demo-link" href={demoUrl} target="_blank" rel="noopener noreferrer">
-      Try the interactive figure <span aria-hidden="true">↗</span>
-    </a>
+    <a class="demo-link" href={demoUrl} target="_blank" rel="noopener noreferrer">Try the interactive figure</a>
   </header>
-  <figure id="full-workflow">
-    <a class="figure-link" href={demoUrl} target="_blank" rel="noopener noreferrer" aria-label="Try the interactive MathBridge figure">
-      <img
-        src={imageUrl}
-        alt="A student solves a unit-rate problem about scoring 48 points in six minutes. The teacher sees a follow-up lesson and the family sees how to practice the same skill at home."
-        width="2400"
-        height="3132"
-        loading="lazy"
-        decoding="async"
-      />
-    </a>
-    <figcaption>
-      <a href={imageUrl} target="_blank" rel="noopener noreferrer">View full-size image <span aria-hidden="true">↗</span></a>
-    </figcaption>
-  </figure>
+  <div class="learning-example" id="full-workflow">
+    <header class="example-header">
+      <h4>A math conversation at school and at home</h4>
+      <p>One question. Shared understanding.</p>
+    </header>
+    <div class="learning-grid">
+      <article class="student-card" aria-labelledby="student-view-title">
+        <header class="card-header">
+          <p class="role-label">Student interface</p>
+          <h5 id="student-view-title">Let’s work it out.</h5>
+        </header>
+        <div class="question-bubble">
+          <p>We scored <strong>48 points in 6 minutes.</strong><br />How many points per minute is that?</p>
+        </div>
+        <div class="tutor-response">
+          <p class="speaker">MathBridge tutor</p>
+          <p class="short-hint">Split the 48 points into six equal one-minute groups.</p>
+          <figure class="basketball-figure">
+            <svg viewBox="0 0 110 110" role="img" aria-labelledby="basketball-title">
+              <title id="basketball-title">A basketball representing 48 points</title>
+              <g transform="translate(55 55)">
+                <circle r="45" fill="#f48b24" stroke="#874615" stroke-width="2.5" />
+                <path d="M-45 0H45M0-45V45M-31-32C-5-12-5 12-31 32M31-32C5-12 5 12 31 32" fill="none" stroke="#874615" stroke-width="2.5" />
+                <rect x="-35" y="-13" width="70" height="26" rx="13" fill="#773b10" />
+                <text y="5" text-anchor="middle" fill="white" font-size="16" font-weight="700">48 points</text>
+              </g>
+            </svg>
+            <ul class="minute-groups" aria-label="Six equal one-minute groups">
+              {[0, 1, 2, 3, 4, 5].map(() => <li><span>?</span><small>1 min</small></li>)}
+            </ul>
+          </figure>
+          <p class="next-step">How many points go in each box?</p>
+          <details class="explanation">
+            <summary>Why divide?</summary>
+            <div>
+              <p>A unit rate tells us how much belongs to one unit. Here, divide the total points by the number of minutes.</p>
+              <p class="formula">Points per minute = total points ÷ minutes</p>
+            </div>
+          </details>
+        </div>
+        <div class="answer-bubble"><p>48 ÷ 6 = <strong>8 points per minute.</strong></p></div>
+        <p class="success-feedback"><span aria-hidden="true">✓</span> Correct! Each one-minute box gets 8 points.</p>
+        <footer class="student-footer">
+          <a class="continue-link" href={demoUrl} target="_blank" rel="noopener noreferrer">Try a question</a>
+        </footer>
+      </article>
+      <div class="support-views">
+        <article class="support-card teacher-card" aria-labelledby="teacher-view-title">
+          <header class="card-header">
+            <p class="role-label">Teacher interface</p>
+            <h5 id="teacher-view-title">Teacher plan</h5>
+          </header>
+          <div class="support-section">
+            <h6>Current learning focus</h6>
+            <p>Find and represent a unit rate by dividing a total quantity by the number of units</p>
+          </div>
+          <p class="completion-status"><strong>Problem complete</strong><span>1 graded submission</span></p>
+          <div class="support-section">
+            <h6 class="subheading">Recommended teacher action</h6>
+            <dl>
+              <dt>Teach next</dt>
+              <dd>Have the student redraw the six boxes, label each with the same number of points, and explain aloud how the equal-group picture matches 48 ÷ 6 and the phrase ‘points per minute.’</dd>
+              <dt>Ask next</dt>
+              <dd>If the 48 points are split equally among the six one-minute boxes, what would you write inside each box, and why does that show points per 1 minute?</dd>
+              <dt>Mini practice</dt>
+              <dd>Give the student two short rate problems, such as 30 points in 5 minutes and 24 pages in 4 hours. For each, draw equal boxes, write the division expression, and state the unit rate with units.</dd>
+            </dl>
+          </div>
+        </article>
+        <article class="support-card parent-card" aria-labelledby="parent-view-title">
+          <header class="card-header">
+            <p class="role-label">Parent interface</p>
+            <h5 id="parent-view-title">How your child is doing</h5>
+          </header>
+          <dl>
+            <dt>Going well</dt>
+            <dd>Your child answered 1 of 1 parts correctly.</dd>
+            <dt>Still practicing</dt>
+            <dd>Try the same skill on a new problem and explain the method.</dd>
+            <dt>Recent focus</dt>
+            <dd>Find and represent a unit rate by dividing a total quantity by the number of units</dd>
+          </dl>
+          <div class="support-section">
+            <h6 class="subheading">How you can help today</h6>
+            <dl>
+              <dt>What to ask</dt>
+              <dd>You wrote “48 divided by 6 is 8 points per minute.” How could you show me why that works?</dd>
+              <dt>What to listen for</dt>
+              <dd>Listen for whether your child explains the reasoning, not only the final answer.</dd>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </div>
+    <p class="example-caption">The same learning exchange informs the teacher and family views. <a href={imageUrl} target="_blank" rel="noopener noreferrer">View the original full-size image</a></p>
+  </div>
 </section>
 
 <style>
-  .prototype {
-    padding-block: clamp(24px, 4vw, 48px);
-    border-bottom: 1px solid var(--mb-line);
-  }
-  .prototype-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 14px 24px;
-    margin-bottom: 20px;
-  }
-  h3 {
-    margin: 0;
-    font-size: clamp(1.45rem, 3vw, 2rem);
-    line-height: 1.2;
-    color: var(--mb-ink);
-  }
-  .demo-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    background: #204954;
-    color: white;
-    font-weight: 650;
-    text-decoration: none;
-  }
-  .demo-link:hover { background: #173a49; }
-  figure { margin: 0; }
-  .figure-link {
-    display: block;
-    border: 1px solid var(--mb-line);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  figcaption {
-    margin-top: 10px;
-    text-align: right;
-  }
-  figcaption a {
-    color: var(--mb-ink);
-    font-weight: 600;
-    text-underline-offset: 3px;
-  }
-  a:focus-visible {
-    outline: 3px solid #176d73;
-    outline-offset: 3px;
-  }
+  .prototype { padding-block: clamp(24px, 4vw, 48px); border-bottom: 1px solid var(--mb-line); }
+  .prototype-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; margin-bottom: 20px; }
+  h3 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.2; color: var(--mb-ink); }
+  .demo-link, .continue-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; background: #204954; color: white; font-size: 1rem; font-weight: 650; line-height: 1.5; text-decoration: none; }
+  .demo-link:hover, .continue-link:hover { background: #173a49; }
+  .learning-example { padding: clamp(16px, 3vw, 32px); border: 1px solid #d4e0e1; border-radius: 12px; background: #f5f8f7; color: #203842; font-size: 1rem; line-height: 1.6; }
+  .example-header { margin-bottom: 26px; }
+  .example-header h4 { font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.25 Georgia, serif; letter-spacing: -.02em; }
+  .example-header p { margin-top: 8px; color: #506772; }
+  .learning-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+  .student-card, .support-card { min-width: 0; padding: 24px; border: 1px solid #cfdcde; border-radius: 14px; background: white; }
+  .card-header { margin-bottom: 20px; }
+  .role-label { font-size: .875rem; line-height: 1.4; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #356681; }
+  .card-header h5 { margin: 6px 0 0; font: 600 1.75rem/1.2 Georgia, serif; letter-spacing: -.02em; }
+  .question-bubble, .answer-bubble { margin-left: 24px; padding: 14px 16px; border-radius: 12px 12px 2px 12px; background: #f0f3f1; }
+  .tutor-response { margin-block: 22px 18px; }
+  .speaker { color: #356681; font-size: .875rem; font-weight: 750; }
+  .short-hint { margin-top: 6px; }
+  .basketball-figure { margin: 14px 0 12px; padding: 12px; border-radius: 10px; background: #f5faff; }
+  .basketball-figure svg { display: block; width: 100px; height: 100px; margin: 0 auto 12px; font-family: Arial, sans-serif; }
+  .minute-groups { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .minute-groups li { display: grid; gap: 4px; text-align: center; }
+  .minute-groups span { display: grid; place-items: center; min-height: 44px; border: 1px solid #a0bfce; border-radius: 8px; background: #e3f0f7; color: #254f65; font-size: 1.25rem; font-weight: 650; }
+  .minute-groups small { font-size: .875rem; color: #476372; }
+  .next-step { font-weight: 650; }
+  .explanation { margin-top: 12px; color: #506772; }
+  .explanation summary { width: fit-content; padding-block: 6px; cursor: pointer; color: #2b6078; font-size: .9375rem; font-weight: 650; list-style: revert; }
+  .explanation > div { margin-top: 8px; padding: 12px 14px; border-left: 2px solid #b8d1df; background: #f5faff; }
+  .formula { margin-top: 8px; color: #203842; font-weight: 600; }
+  .answer-bubble { width: fit-content; margin-left: auto; }
+  .success-feedback { display: flex; gap: 8px; align-items: baseline; margin-top: 14px; color: #326a54; font-size: .9375rem; font-weight: 600; }
+  .success-feedback span { font-size: 1.125rem; }
+  .student-footer { margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid #dce5e6; text-align: left; }
+  .support-views { display: grid; gap: 20px; min-width: 0; }
+  .teacher-card { border-top: 3px solid #3e725e; }
+  .teacher-card .role-label { color: #3e725e; }
+  .parent-card { border-top: 3px solid #89633b; }
+  .parent-card .role-label { color: #89633b; }
+  .support-section + .support-section { margin-top: 20px; }
+  .support-section h6, dt { margin: 0 0 4px; font-size: .9375rem; line-height: 1.5; font-weight: 700; }
+  .support-section p, dd { margin: 0; color: #506772; }
+  .completion-status { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-block: 16px 20px; padding: 10px 12px; background: #ecf2ef; font-size: .875rem; }
+  .support-section .subheading { margin-bottom: 12px; font-size: 1.125rem; }
+  dl { margin: 0; }
+  dd + dt { margin-top: 14px; }
+  .parent-card > .support-section { margin-top: 22px; }
+  .example-caption { margin-top: 24px; padding-top: 16px; border-top: 1px solid #d4e0e1; font-size: .875rem; color: #506772; }
+  .example-caption a { display: inline-block; text-underline-offset: 3px; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid #176d73; outline-offset: 4px; }
+  @media (min-width: 901px) and (min-height: 850px) { .student-card { position: sticky; top: 24px; } }
+  @media (max-width: 900px) { .learning-grid { grid-template-columns: 1fr; } .support-views { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 650px) { .support-views { grid-template-columns: 1fr; } .student-card, .support-card { padding: 18px; } .question-bubble { margin-left: 0; } .card-header h5 { font-size: 1.5rem; } .minute-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
 </style>
