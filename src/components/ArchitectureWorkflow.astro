@@ -2,6 +2,22 @@
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const imageUrl = `${base}illustrations/mathbridge-school-and-home.png`;
 const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.streamlit.app/?view=figure";
+// The role centers share a circle and are exactly 120 degrees apart.
+const orbit = { x: 300, y: 270, radius: 176 };
+const roles = [
+  { id: "student", label: "Student", caption: "Ask. Reason. Learn.", angle: -90, arcStart: -55, arcEnd: 9, color: "#356681" },
+  { id: "teacher", label: "Teacher", caption: "Understand. Guide.", angle: 30, arcStart: 60, arcEnd: 120, color: "#3e725e" },
+  { id: "parent", label: "Parent", caption: "Encourage. Support.", angle: 150, arcStart: 171, arcEnd: 235, color: "#89633b" },
+];
+const pointAt = (angle: number) => ({
+  x: orbit.x + orbit.radius * Math.cos(angle * Math.PI / 180),
+  y: orbit.y + orbit.radius * Math.sin(angle * Math.PI / 180),
+});
+const arcPath = (start: number, end: number) => {
+  const a = pointAt(start);
+  const b = pointAt(end);
+  return `M ${a.x} ${a.y} A ${orbit.radius} ${orbit.radius} 0 0 1 ${b.x} ${b.y}`;
+};
 ---
 
 <section class="prototype" id="architecture-workflow" aria-labelledby="architecture-title">
@@ -14,8 +30,49 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
       <h4>A math conversation at school and at home</h4>
       <p>One question. Shared understanding.</p>
     </header>
-    <div class="learning-grid">
-      <article class="student-card" aria-labelledby="student-view-title">
+    <div class="experience-layout" data-role-experience>
+      <div class="orbit-column">
+        <div class="role-orbit">
+          <svg class="orbit-arcs" viewBox="0 0 600 540" aria-hidden="true">
+            <defs>
+              {roles.map((role) => (
+                <marker id={`orbit-arrow-${role.id}`} markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="strokeWidth">
+                  <path d="M1 1L7 4.5L1 8" fill="none" stroke={role.color} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </marker>
+              ))}
+            </defs>
+            <circle cx={orbit.x} cy={orbit.y} r={orbit.radius} fill="none" stroke="#dbe5e5" stroke-width="1.5" />
+            {roles.map((role) => (
+              <path d={arcPath(role.arcStart, role.arcEnd)} fill="none" stroke={role.color} stroke-width="2.5" stroke-linecap="round" marker-end={`url(#orbit-arrow-${role.id})`} />
+            ))}
+          </svg>
+          <div class="orbit-center" aria-hidden="true"><strong>MathBridge AI</strong><span>Connected learning</span></div>
+          <div class="orbit-tabs" role="tablist" aria-label="Choose a connected learning view">
+            {roles.map((role, index) => {
+              const point = pointAt(role.angle);
+              return (
+                <button
+                  type="button"
+                  id={`orbit-tab-${role.id}`}
+                  class={`orbit-node orbit-${role.id}`}
+                  style={`--node-x:${point.x / 6}%;--node-y:${point.y / 5.4}%;--role-color:${role.color}`}
+                  role="tab"
+                  aria-controls={`orbit-panel-${role.id}`}
+                  aria-selected={index === 0 ? "true" : "false"}
+                  tabindex={index === 0 ? 0 : -1}
+                  data-role-tab={role.id}
+                >
+                  <strong>{role.label}</strong>
+                  <span>{role.caption}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <p class="orbit-caption">Choose a view to follow the same learning exchange.</p>
+      </div>
+      <div class="role-panels">
+      <article class="student-card" id="orbit-panel-student" role="tabpanel" aria-labelledby="orbit-tab-student" tabindex="0">
         <header class="card-header">
           <p class="role-label">Student interface</p>
           <h5 id="student-view-title">Let’s work it out.</h5>
@@ -55,8 +112,7 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
           <a class="continue-link" href={demoUrl} target="_blank" rel="noopener noreferrer">Try a question</a>
         </footer>
       </article>
-      <div class="support-views">
-        <article class="support-card teacher-card" aria-labelledby="teacher-view-title">
+        <article class="support-card teacher-card" id="orbit-panel-teacher" role="tabpanel" aria-labelledby="orbit-tab-teacher" tabindex="0" hidden>
           <header class="card-header">
             <p class="role-label">Teacher interface</p>
             <h5 id="teacher-view-title">Teacher plan</h5>
@@ -78,7 +134,7 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
             </dl>
           </div>
         </article>
-        <article class="support-card parent-card" aria-labelledby="parent-view-title">
+        <article class="support-card parent-card" id="orbit-panel-parent" role="tabpanel" aria-labelledby="orbit-tab-parent" tabindex="0" hidden>
           <header class="card-header">
             <p class="role-label">Parent interface</p>
             <h5 id="parent-view-title">How your child is doing</h5>
@@ -107,6 +163,36 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
   </div>
 </section>
 
+<script>
+  document.querySelectorAll<HTMLElement>("[data-role-experience]").forEach((experience) => {
+    const tabs = Array.from(experience.querySelectorAll<HTMLButtonElement>("[data-role-tab]"));
+    const panels = Array.from(experience.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    const selectTab = (tab: HTMLButtonElement) => {
+      tabs.forEach((item) => {
+        const selected = item === tab;
+        item.setAttribute("aria-selected", String(selected));
+        item.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach((panel) => { panel.hidden = panel.id !== tab.getAttribute("aria-controls"); });
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        let nextIndex: number;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        const next = tabs[nextIndex];
+        selectTab(next);
+        next.focus();
+      });
+    });
+  });
+</script>
+
 <style>
   .prototype { padding-block: clamp(24px, 4vw, 48px); border-bottom: 1px solid var(--mb-line); }
   .prototype-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; margin-bottom: 20px; }
@@ -117,7 +203,24 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
   .example-header { margin-bottom: 26px; }
   .example-header h4 { font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.25 Georgia, serif; letter-spacing: -.02em; }
   .example-header p { margin-top: 8px; color: #506772; }
-  .learning-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+  .experience-layout { display: grid; grid-template-columns: 1fr 1.05fr; gap: 24px; align-items: start; }
+  .orbit-column { position: sticky; top: 24px; min-width: 0; }
+  .role-orbit { position: relative; width: 100%; aspect-ratio: 600 / 540; }
+  .orbit-arcs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .orbit-center { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); width: 36%; text-align: center; }
+  .orbit-center strong { display: block; font-size: clamp(1rem, 1.5vw, 1.25rem); font-weight: 750; line-height: 1.3; }
+  .orbit-center span { display: block; margin-top: 5px; color: #506772; font-size: .875rem; line-height: 1.4; }
+  .orbit-node { position: absolute; left: var(--node-x); top: var(--node-y); transform: translate(-50%, -50%); width: 32%; min-height: 90px; padding: 14px 8px; border: 1.5px solid #c8d7d8; border-radius: 16px; background: #fff; color: var(--role-color); font: inherit; text-align: center; cursor: pointer; transition: border-color .18s, box-shadow .18s, background .18s; }
+  .orbit-node strong { display: block; font-size: 1.125rem; font-weight: 750; line-height: 1.3; }
+  .orbit-node span { display: block; margin-top: 6px; font-size: .875rem; line-height: 1.4; color: #506772; }
+  .orbit-node[aria-selected="true"] { border-color: var(--role-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--role-color) 14%, transparent); background: color-mix(in srgb, var(--role-color) 5%, white); }
+  .orbit-node:hover { border-color: var(--role-color); }
+  .orbit-caption { max-width: 310px; margin: -10px auto 0; text-align: center; color: #506772; font-size: .875rem; }
+  .role-panels { min-width: 0; }
+  .role-panels > [hidden] { display: none; }
+  .role-panels > :not([hidden]) { animation: panel-appear .2s ease-out; }
+  @keyframes panel-appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .role-panels > :not([hidden]) { animation: none; } .orbit-node { transition: none; } }
   .student-card, .support-card { min-width: 0; padding: 24px; border: 1px solid #cfdcde; border-radius: 14px; background: white; }
   .card-header { margin-bottom: 20px; }
   .role-label { font-size: .875rem; line-height: 1.4; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #356681; }
@@ -141,7 +244,6 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
   .success-feedback { display: flex; gap: 8px; align-items: baseline; margin-top: 14px; color: #326a54; font-size: .9375rem; font-weight: 600; }
   .success-feedback span { font-size: 1.125rem; }
   .student-footer { margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid #dce5e6; text-align: left; }
-  .support-views { display: grid; gap: 20px; min-width: 0; }
   .teacher-card { border-top: 3px solid #3e725e; }
   .teacher-card .role-label { color: #3e725e; }
   .parent-card { border-top: 3px solid #89633b; }
@@ -156,8 +258,23 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
   .parent-card > .support-section { margin-top: 22px; }
   .example-caption { margin-top: 24px; padding-top: 16px; border-top: 1px solid #d4e0e1; font-size: .875rem; color: #506772; }
   .example-caption a { display: inline-block; text-underline-offset: 3px; }
-  a:focus-visible, summary:focus-visible { outline: 3px solid #176d73; outline-offset: 4px; }
-  @media (min-width: 901px) and (min-height: 850px) { .student-card { position: sticky; top: 24px; } }
-  @media (max-width: 900px) { .learning-grid { grid-template-columns: 1fr; } .support-views { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 650px) { .support-views { grid-template-columns: 1fr; } .student-card, .support-card { padding: 18px; } .question-bubble { margin-left: 0; } .card-header h5 { font-size: 1.5rem; } .minute-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+  a:focus-visible, summary:focus-visible, .orbit-node:focus-visible, [role="tabpanel"]:focus-visible { outline: 3px solid #176d73; outline-offset: 4px; }
+  @media (max-width: 960px) {
+    .experience-layout { grid-template-columns: 1fr; }
+    .orbit-column { position: relative; top: auto; width: min(100%, 580px); margin: 0 auto 16px; }
+    .role-panels { width: min(100%, 680px); margin-inline: auto; }
+  }
+  @media (max-width: 650px) {
+    .student-card, .support-card { padding: 18px; }
+    .question-bubble { margin-left: 0; }
+    .card-header h5 { font-size: 1.5rem; }
+    .minute-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .orbit-node { min-height: 64px; padding: 10px 6px; border-radius: 12px; }
+    .orbit-node strong { font-size: 1rem; }
+    .orbit-node span { display: none; }
+    .orbit-center { top: 45%; width: 36%; }
+    .orbit-center strong { font-size: 1rem; }
+    .orbit-center span { display: none; }
+    .orbit-caption { margin-top: 0; }
+  }
 </style>
