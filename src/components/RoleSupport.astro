@@ -1,0 +1,104 @@
+---
+import RoleFeatureVisual from './RoleFeatureVisual.astro';
+import SupportIcon from './SupportIcon.astro';
+// Grounded in the supplied system structure and the student/teacher/parent UI.
+// The visual examples illustrate features; no learner records are loaded here.
+const roles = [
+  {id:'course',label:'STUDENT · COURSE MODE',title:'The same textbook as the classroom.',intro:'Built around Texas Bluebonnet Learning, Grade 6. Questions, skills, vocabulary and hints connect to the lesson students study in class.',features:[
+    {id:'textbook',label:'Textbook',title:'Classroom lesson. Connected support.',body:'Follow the textbook’s lesson and task, with the matching skill, vocabulary and guidance alongside it.'},
+    {id:'skills',label:'Skills',title:'A learning goal students can show.',body:'Each micro-skill makes success specific: identify the quantities, preserve the units, and explain the relationship.'},
+    {id:'words',label:'Vocabulary',title:'Clear words. The same mathematics.',body:'Task-linked definitions and language checks help distinguish unfamiliar wording from a mathematical difficulty.'},
+    {id:'support',label:'Support',title:'The next helpful step.',body:'Use linked hints and visuals, check an available prerequisite, then return to the lesson and try related practice.'},
+  ]},
+  {id:'free',label:'STUDENT · FREE MATH HELP',title:'Their question. Their world.',intro:'Ask freely. Explore through personal interests, bilingual explanations and contextual pictures. Keep asking until the idea makes sense.',features:[
+    {id:'interests',label:'Interests',title:'Make the context personal.',body:'Choose up to three interests. Familiar settings can make abstract ideas approachable while keeping the mathematical relationship intact.'},
+    {id:'languages',label:'Languages',title:'More ways into the conversation.',body:'Use a supported bilingual mode, clarify an unfamiliar phrase, or listen to tutor questions and explanations.'},
+    {id:'pictures',label:'Pictures',title:'A picture that explains the idea.',body:'Ask for a model that connects to the question’s quantities: a fraction bar, ratio table or number line.'},
+    {id:'dialogue',label:'Follow-ups',title:'Curiosity sets the direction.',body:'Ask why, request another explanation or try a similar problem. The tutor keeps the current question and earlier attempts in view.'},
+  ]},
+  {id:'teacher',label:'TEACHER INSIGHTS',title:'Know what to teach next.',intro:'See the skill, the evidence and the help used. Turn learning records into focused teaching, useful questions and matched practice.',features:[
+    {id:'evidence',label:'Evidence',title:'See how an answer was reached.',body:'Review recorded attempts and distinguish independent success from success with support. One correct answer is not a mastery label.'},
+    {id:'skillpath',label:'Skill path',title:'Find the foundation to revisit.',body:'View the current target and recorded prerequisite findings, so support can address the underlying skill and lead back to the lesson.'},
+    {id:'teaching',label:'Next lesson',title:'Evidence becomes a teaching move.',body:'Get a concept to revisit, a question to check understanding and a short practice sequence grounded in the student’s learning record.'},
+    {id:'staar',label:'STAAR',title:'Practice matched to the skill.',body:'When an approved match exists, review the relevant STAAR item and available source details before using it with the student.'},
+  ]},
+  {id:'parent',label:'PARENT SUMMARY',title:'Know how to help at home.',intro:'Understand progress in plain language. Get a question to ask, reasoning to listen for and a short practice set to use together.',features:[
+    {id:'progress',label:'Progress',title:'The learning story, made clear.',body:'See what is going well, what still needs practice and what the child has worked on recently.'},
+    {id:'conversation',label:'Talk',title:'Start a useful math conversation.',body:'Ask one focused question. Listen to the explanation and encourage a picture or another attempt before giving an answer.'},
+    {id:'practice',label:'Practice',title:'A little practice, well connected.',body:'Ten short questions draw on the topics in the learning summary, so home practice covers more than the latest question.'},
+    {id:'answers',label:'Answer key',title:'Help with the reasoning, too.',body:'A separate parent answer key provides answers and explanations. Review it after the child has had a chance to work independently.'},
+  ]},
+];
+---
+<section class="role-support" id="role-support" aria-label="Support for students, teachers and families">
+  {roles.map(role=><article class={`role-card role-${role.id}`} aria-labelledby={`role-${role.id}-title`}>
+    <header class="role-card-heading">
+      <p class="role-card-label">{role.label}</p>
+      <h3 id={`role-${role.id}-title`}>{role.title}</h3>
+      <p class="role-card-intro">{role.intro}</p>
+    </header>
+    <div class="feature-icons" role="tablist" aria-label={`${role.label} features`}>
+      {role.features.map((feature,index)=><button type="button" role="tab" id={`feature-tab-${feature.id}`} aria-controls={`feature-panel-${feature.id}`} aria-selected={index===0?'true':'false'} tabindex={index===0?0:-1}>
+        <span class="feature-icon"><SupportIcon kind={feature.id}/></span><span>{feature.label}</span>
+      </button>)}
+    </div>
+    <div class="feature-stage">
+      {role.features.map((feature,index)=><section class="feature-panel" role="tabpanel" id={`feature-panel-${feature.id}`} aria-labelledby={`feature-tab-${feature.id}`} tabindex="0" hidden={index!==0}>
+        <RoleFeatureVisual kind={feature.id}/>
+        <div class="feature-caption"><h4>{feature.title}</h4><p>{feature.body}</p></div>
+      </section>)}
+    </div>
+  </article>)}
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.role-card').forEach(card=>{
+    const tabs=[...card.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels=[...card.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const select=(index:number,focus=false)=>{
+      tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;panels[i].hidden=i!==index;});
+      if(focus)tabs[index].focus();
+    };
+    tabs.forEach((tab,index)=>{
+      tab.addEventListener('click',()=>select(index));
+      tab.addEventListener('keydown',event=>{
+        let next=index;
+        if(event.key==='ArrowRight')next=(index+1)%tabs.length;
+        else if(event.key==='ArrowLeft')next=(index-1+tabs.length)%tabs.length;
+        else if(event.key==='Home')next=0;
+        else if(event.key==='End')next=tabs.length-1;
+        else return;
+        event.preventDefault();select(next,true);
+      });
+    });
+  });
+</script>
+<style>
+  .role-support{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#d3dcd6;border:1px solid #d3dcd6;border-radius:26px;overflow:hidden;margin-top:50px;scroll-margin-top:24px;}
+  .role-card{--role-accent:#41683e;--role-bg:#edf3e6;--role-line:#ccdcc0;--role-tint:#e0ebd3;background:var(--role-bg);padding:30px;min-width:0;display:flex;flex-direction:column;container-type:inline-size;}
+  .role-free{--role-accent:#73528c;--role-bg:#f2ecf8;--role-line:#dbcee8;--role-tint:#e6dbf1;}
+  .role-teacher{--role-accent:#3e6483;--role-bg:#edf3f9;--role-line:#cbdae8;--role-tint:#dae7f1;}
+  .role-parent{--role-accent:#865d36;--role-bg:#fcf2e7;--role-line:#e7d3bc;--role-tint:#f3e2cd;}
+  .role-card-label{font-size:.875rem;font-weight:750;letter-spacing:.07em;line-height:1.5;color:var(--role-accent);}
+  .role-card h3{font-size:clamp(1.55rem,2.4vw,1.85rem);font-weight:730;line-height:1.2;letter-spacing:-.035em;margin:12px 0 14px;text-wrap:balance;}
+  .role-card-intro{font-size:1rem;line-height:1.65;color:#455c64;}
+  .role-card-heading{min-height:180px;}
+  .role-course .role-card-heading,.role-free .role-card-heading{min-height:200px;}
+  .feature-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:24px 0 18px;}
+  .feature-icons button{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;padding:3px 0 8px;border:0;background:none;font:inherit;font-size:.875rem;font-weight:650;line-height:1.35;color:var(--role-accent);cursor:pointer;text-align:center;border-radius:12px;}
+  .feature-icon{display:grid;place-items:center;width:56px;height:56px;border:1px solid var(--role-line);border-radius:18px;background:#ffffff80;box-shadow:0 3px 0 var(--role-line);transition:transform .18s,background .18s,box-shadow .18s;}
+  .feature-icons button[aria-selected="true"] .feature-icon{background:var(--role-accent);color:#fff;border-color:var(--role-accent);box-shadow:0 4px 0 #173a4922;transform:translateY(-3px) rotate(-4deg);}
+  .feature-icons button:hover .feature-icon{transform:translateY(-4px);}
+  .feature-icons button[aria-selected="true"]{font-weight:800;}
+  .feature-icons button:focus-visible,.feature-panel:focus-visible{outline:3px solid var(--role-accent);outline-offset:4px;}
+  .feature-stage{background:#fff;border:1px solid var(--role-line);border-radius:18px;padding:16px;flex:1;min-width:0;}
+  .feature-panel:not([hidden]){animation:panel-in .2s ease-out;}
+  .feature-panel[hidden]{display:none!important;}
+  .feature-caption{padding:16px 2px 2px;}
+  .feature-caption h4{font-size:1.05rem;line-height:1.45;font-weight:750;margin:0 0 8px;}
+  .feature-caption p{font-size:1rem;line-height:1.65;color:#4b626a;margin:0;}
+  @keyframes panel-in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:800px){.role-card{padding:24px 18px;}.role-card h3{font-size:1.45rem;}.role-card .role-card-heading{min-height:0;}.feature-icons{gap:5px;}.feature-icon{width:44px;height:44px;border-radius:14px;}.feature-icons button{font-size:.875rem;gap:8px;}.feature-stage{padding:12px;}}
+  @container(max-width:330px){.feature-icons{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin:20px 0;}.feature-icons button{gap:8px;padding-bottom:0;}.feature-icon{width:48px;height:48px;}}
+  @media(max-width:520px){.role-support{grid-template-columns:1fr;margin-top:35px;border-radius:22px;}.role-card{padding:25px 20px;}.role-card h3{max-width:28ch;}.feature-icon{width:52px;height:52px;}}
+  @media(prefers-reduced-motion:reduce){.feature-icon{transition:none;}.feature-panel:not([hidden]){animation:none;}}
+</style>

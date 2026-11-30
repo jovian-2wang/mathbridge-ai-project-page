@@ -4,6 +4,7 @@ import CurriculumExplorer from "../components/CurriculumExplorer.astro";
 import { Font } from "astro:assets";
 import MathPlayground from "../components/MathPlayground.astro";
 import RoleVideos from "../components/RoleVideos.astro";
+import RoleSupport from "../components/RoleSupport.astro";
 import AcademicHeader from "../components/AcademicHeader.astro";
 import "../styles/global.css";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -87,7 +88,7 @@ const teams = [
         <div class="features-heading"><h2>Platform Features</h2></div>
         <ArchitectureWorkflow />
         <article class="feature-row curriculum-row" id="curriculum">
-          <div class="feature-copy"><p class="module-label">02 / CURRICULUM</p><h3>The same course. Support at every step.</h3><p>Follow Texas Bluebonnet Learning Grade 6 lesson by lesson. Each question stays connected to its learning objective, vocabulary, step-by-step hints, visuals and feedback. Similar problems reinforce the same skill; prerequisite support leads back to the lesson.</p></div>
+          <div class="feature-copy"><p class="module-label">02 / CURRICULUM</p><h3>The classroom textbook.<br />Connected learning support.</h3><p>Follow the same Texas Bluebonnet Learning Grade 6 lessons used in class. Course questions connect directly to micro-skills, vocabulary, hints and visual models. Related practice builds the same skill.</p></div>
           <CurriculumExplorer />
         </article>
         <article class="feature-row reverse" id="free-math">
@@ -103,12 +104,7 @@ const teams = [
           </div>
           <MathPlayground />
         </article>
-        <div class="insight-pair" id="role-support">
-          <article class="student-course"><p class="module-label">04 / STUDENT · COURSE MODE</p><h3>Follow the course.<br />Build each skill.</h3><p>Work through course tasks linked to instructional materials. Practice the target skill with vocabulary support, guiding hints, and visuals when needed.</p><div class="insight-strip"><span>Course tasks</span><span>Skill practice</span><span>Guided support</span></div></article>
-          <article class="student-free"><p class="module-label">05 / STUDENT · FREE MATH HELP</p><h3>Bring a question.<br />Work it through.</h3><p>Ask a math question outside the course sequence. Get help understanding the question and reasoning through the next step.</p><div class="insight-strip"><span>Your question</span><span>Clear explanations</span><span>Step-by-step help</span></div></article>
-          <article><p class="module-label">06 / TEACHER INSIGHTS</p><h3>See the gap.<br />Plan the next lesson.</h3><p>Turn saved learning evidence into what to teach, ask, and practice next. Find approved STAAR questions matched to the student’s recorded skill.</p><div class="insight-strip"><span>Teach next</span><span>Ask next</span><span>Matched practice</span></div></article>
-          <article><p class="module-label">07 / PARENT SUMMARY</p><h3>Understand progress.<br />Help with confidence.</h3><p>See what your child has been learning and where support is needed. Get a question to ask, reasoning to listen for, and a short home-practice set with a separate answer key.</p><div class="insight-strip"><span>Recent learning</span><span>Home guidance</span><span>Focused practice</span></div></article>
-        </div>
+        <RoleSupport />
       </section>
       <section class="closing wrap colorful-closing"><p class="kicker">BUILT WITH EDUCATORS &amp; FAMILIES</p><h2>Connecting learning<br />across school and home.</h2><p>An early research prototype shaped through interdisciplinary co-design.</p></section>
     </main>
