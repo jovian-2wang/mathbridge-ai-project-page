@@ -1,0 +1,127 @@
+---
+// Illustrates the prerequisite-and-return idea from the supplied system structure.
+// Actual prerequisite routes depend on the learner's evidence and approved resources.
+const grades=[
+  {grade:6,label:'The original goal',title:'Today’s classroom task',body:'Keep the lesson’s learning target in view.',icon:'target'},
+  {grade:5,label:'A connected prerequisite',title:'Check the earlier skill',body:'Find the missing step behind the difficulty.',icon:'bridge'},
+  {grade:4,label:'An earlier foundation',title:'Rebuild understanding',body:'Use focused support, then check independently.',icon:'blocks'},
+];
+const steps=[
+  {grade:6,route:'',phase:'target',label:'Begin at Grade 6',title:'Start with the classroom goal.',body:'The student tries the current task. Their response helps determine the next support.'},
+  {grade:5,route:'down-65',phase:'check',label:'Check Grade 5',title:'Check a linked earlier skill.',body:'If the difficulty persists, a targeted prerequisite check can reveal a missing step.'},
+  {grade:4,route:'down-54',phase:'check',label:'Check Grade 4',title:'Go deeper only when needed.',body:'If that check points to an earlier gap, follow an available route to the foundation.'},
+  {grade:4,route:'',phase:'build',label:'Build the foundation',title:'Make the foundation stronger.',body:'Use a hint, a visual model and a guided attempt, followed by an independent check.'},
+  {grade:5,route:'up-45',phase:'return',label:'Return to Grade 5',title:'Move back up when the check passes.',body:'Reconnect the stronger foundation to the earlier skill and check understanding again.'},
+  {grade:6,route:'up-56',phase:'return',label:'Return to Grade 6',title:'Return to the original question.',body:'The student applies the rebuilt understanding to the saved Grade 6 target and tries independently.'},
+];
+---
+<section class="learning-path" id="learning-path" aria-labelledby="learning-path-title" data-phase="target">
+  <header class="path-heading">
+    <div><p class="path-eyebrow">CONNECTED FOUNDATIONS</p><h2 id="learning-path-title">Step back.<br/><span>Come back stronger.</span></h2></div>
+    <p>Keep the Grade 6 goal. Check earlier skills when needed, build understanding, then return ready to try again.</p>
+  </header>
+  <div class="path-legend" aria-label="Learning path directions"><span><i class="check-key"></i>Check &amp; support</span><span><i class="return-key"></i>Return &amp; retry</span></div>
+  <div class="grade-track" aria-label="An illustrative Grade 6, Grade 5 and Grade 4 learning path">
+    <svg class="path-lines" aria-hidden="true">
+      <defs>
+        <marker id="path-check-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#ba875d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+        <marker id="path-return-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#4d897a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      </defs>
+      <path data-route="down-65" class="route check-route" marker-end="url(#path-check-arrow)"/>
+      <path data-route="down-54" class="route check-route" marker-end="url(#path-check-arrow)"/>
+      <path data-route="up-45" class="route return-route" marker-end="url(#path-return-arrow)"/>
+      <path data-route="up-56" class="route return-route" marker-end="url(#path-return-arrow)"/>
+      <g class="learner-marker"><circle r="13" fill="#fff" stroke="#245b50" stroke-width="1.5"/><circle r="6" fill="#245b50"/><circle r="18" class="marker-halo" fill="none" stroke="#245b50" stroke-opacity=".16" stroke-width="3"/></g>
+    </svg>
+    {grades.map((item,index)=><article class={`grade-card grade-${item.grade}`} data-grade={item.grade} data-active={index===0?'true':'false'}>
+      <div class="grade-badge"><span>GRADE</span><strong>{item.grade}</strong></div>
+      <div class="grade-content"><p class="grade-label">{item.label}</p><h3>{item.title}</h3><p>{item.body}</p></div>
+      <div class="grade-art" aria-hidden="true">
+        {item.icon==='target' && <svg viewBox="0 0 90 48"><circle cx="45" cy="24" r="20"/><circle cx="45" cy="24" r="12"/><circle cx="45" cy="24" r="4" class="art-fill"/><path d="m45 24 28-20m-9 0h9v9"/></svg>}
+        {item.icon==='bridge' && <svg viewBox="0 0 90 48"><path d="M8 38h74M18 38V20a27 27 0 0 1 54 0v18M18 20h54M29 20v18M45 20v18M61 20v18"/><circle cx="45" cy="13" r="4" class="art-fill"/></svg>}
+        {item.icon==='blocks' && <svg viewBox="0 0 90 48"><rect x="17" y="27" width="24" height="17" rx="3"/><rect x="45" y="27" width="24" height="17" rx="3"/><rect x="31" y="6" width="24" height="17" rx="3" class="art-fill"/><path d="m38 14 3 3 7-7" class="block-check"/></svg>}
+      </div>
+      <span class="active-label" aria-hidden="true">Current focus</span>
+    </article>)}
+  </div>
+  <div class="path-narration">
+    <span class="step-counter" aria-hidden="true">01 <span>/ 06</span></span>
+    <div class="step-copy" aria-live="off"><h3>{steps[0].title}</h3><p>{steps[0].body}</p></div>
+    <div class="path-controls"><button type="button" class="path-play" aria-label="Pause learning path animation"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12"/></svg><span>Pause</span></button><button type="button" class="path-next">Next step</button><button type="button" class="path-replay">Replay</button></div>
+  </div>
+  <div class="path-progress" role="group" aria-label="Choose a learning path step">{steps.map((step,index)=><button type="button" data-step={index} aria-label={step.label} aria-current={index===0?'step':undefined}><span></span></button>)}</div>
+  <p class="path-note">An illustrative learning path: earlier-grade checks depend on the student’s responses and available prerequisite links.</p>
+  <script type="application/json" is:inline data-path-steps set:html={JSON.stringify(steps).replace(/</g,'\\u003c')}/>
+</section>
+<script>
+  type PathStep={grade:number;route:string;phase:string;label:string;title:string;body:string};
+  document.querySelectorAll<HTMLElement>('.learning-path').forEach(root=>{
+    const steps:PathStep[]=JSON.parse(root.querySelector('[data-path-steps]')!.textContent!);
+    const track=root.querySelector<HTMLElement>('.grade-track')!,svg=root.querySelector<SVGSVGElement>('.path-lines')!,marker=root.querySelector<SVGGElement>('.learner-marker')!;
+    const cards=[...root.querySelectorAll<HTMLElement>('.grade-card')],dots=[...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    const play=root.querySelector<HTMLButtonElement>('.path-play')!,motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index=0,paused=motion.matches,visible=false,timer:ReturnType<typeof setTimeout>|undefined,frame=0,position=1,started=0;
+    const routes=new Map<string,SVGPathElement>([...svg.querySelectorAll<SVGPathElement>('[data-route]')].map(p=>[p.dataset.route!,p]));
+    const place=(x:number,y:number)=>marker.setAttribute('transform',`translate(${x} ${y})`);
+    const settle=()=>{
+      const step=steps[index],route=routes.get(step.route);
+      if(route){const point=route.getPointAtLength(route.getTotalLength()*position);place(point.x,point.y);}
+      else{const card=cards.find(c=>Number(c.dataset.grade)===step.grade)!;const bounds=card.getBoundingClientRect(),base=track.getBoundingClientRect();place(bounds.x-base.x+bounds.width/2,bounds.y-base.y-17);}
+    };
+    const draw=()=>{
+      const base=track.getBoundingClientRect();if(!base.width)return;
+      svg.setAttribute('viewBox',`0 0 ${base.width} ${base.height}`);
+      const boxes=cards.map(c=>{const r=c.getBoundingClientRect();return{x:r.x-base.x,y:r.y-base.y,w:r.width,h:r.height};});
+      const vertical=Math.abs(boxes[0].x-boxes[1].x)<5;
+      const connect=(from:number,to:number,back:boolean)=>{
+        const a=boxes[from],b=boxes[to];
+        if(vertical){const x1=back?a.x-6:a.x+a.w+6,x2=back?b.x-6:b.x+b.w+6,y1=a.y+a.h/2,y2=b.y+b.h/2,outer=back?Math.min(x1,x2)-37:Math.max(x1,x2)+37;return `M${x1},${y1} C${outer},${y1} ${outer},${y2} ${x2},${y2}`;}
+        const x1=a.x+a.w/2,x2=b.x+b.w/2,y1=back?a.y-6:a.y+a.h+6,y2=back?b.y-6:b.y+b.h+6,outer=back?Math.min(y1,y2)-48:Math.max(y1,y2)+48;
+        return `M${x1},${y1} C${x1},${outer} ${x2},${outer} ${x2},${y2}`;
+      };
+      routes.get('down-65')!.setAttribute('d',connect(0,1,false));routes.get('down-54')!.setAttribute('d',connect(1,2,false));
+      routes.get('up-45')!.setAttribute('d',connect(2,1,true));routes.get('up-56')!.setAttribute('d',connect(1,0,true));settle();
+    };
+    const clearTimer=()=>{if(timer!==undefined)clearTimeout(timer);timer=undefined;};
+    const animate=(now:number)=>{position=Math.min(1,(now-started)/1450);settle();if(position<1)frame=requestAnimationFrame(animate);};
+    const schedule=()=>{clearTimer();if(!paused&&visible&&!document.hidden)timer=setTimeout(()=>{show((index+1)%steps.length,true);schedule();},4200);};
+    const updatePlay=()=>{play.querySelector('span')!.textContent=paused?'Play':'Pause';play.setAttribute('aria-label',`${paused?'Play':'Pause'} learning path animation`);play.querySelector('path')!.setAttribute('d',paused?'M6 4 15 10 6 16Z':'M7 4v12M13 4v12');};
+    const show=(next:number,animateMove:boolean)=>{
+      cancelAnimationFrame(frame);index=next;const step=steps[index];root.dataset.phase=step.phase;
+      cards.forEach(card=>{card.dataset.active=String(Number(card.dataset.grade)===step.grade);});
+      routes.forEach((p,id)=>p.classList.toggle('is-current',id===step.route));
+      dots.forEach((dot,i)=>{if(i===index)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current');});
+      root.querySelector('.step-counter')!.innerHTML=`${String(index+1).padStart(2,'0')} <span>/ 06</span>`;
+      root.querySelector('.step-copy h3')!.textContent=step.title;root.querySelector('.step-copy p')!.textContent=step.body;
+      position=step.route&&animateMove&&!motion.matches?0:1;settle();
+      if(position===0){started=performance.now();frame=requestAnimationFrame(animate);}
+    };
+    const manual=(next:number)=>{paused=true;clearTimer();updatePlay();show(next,true);};
+    play.addEventListener('click',()=>{paused=!paused;updatePlay();if(paused){clearTimer();cancelAnimationFrame(frame);}else{position=1;settle();schedule();}});
+    root.querySelector('.path-next')!.addEventListener('click',()=>manual((index+1)%steps.length));
+    root.querySelector('.path-replay')!.addEventListener('click',()=>{paused=motion.matches;show(0,false);updatePlay();schedule();});
+    dots.forEach((dot,i)=>dot.addEventListener('click',()=>manual(i)));
+    new ResizeObserver(draw).observe(track);
+    new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){draw();schedule();}else{clearTimer();cancelAnimationFrame(frame);position=1;settle();}},{threshold:.15}).observe(root);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimer();cancelAnimationFrame(frame);}else{position=1;settle();schedule();}});
+    motion.addEventListener('change',()=>{if(motion.matches){paused=true;clearTimer();cancelAnimationFrame(frame);position=1;settle();updatePlay();}});
+    updatePlay();draw();
+  });
+</script>
+<style>
+  .learning-path{--path-ink:#214e4c;margin-top:42px;padding:36px 30px 24px;background:#f4f7f4;border:1px solid #d0dfd7;border-radius:26px;container-type:inline-size;scroll-margin-top:24px;color:var(--path-ink);}
+  .path-heading{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;}.path-eyebrow{font-size:.875rem;font-weight:750;letter-spacing:.08em;color:#5b7c6f;margin:0 0 12px;}.path-heading h2{font-size:clamp(1.75rem,3vw,2.5rem);line-height:1.12;font-weight:750;letter-spacing:-.035em;}.path-heading h2 span{color:#61856a;}.path-heading>p{font-size:1rem;line-height:1.7;color:#4f6964;max-width:38ch;margin:0;}
+  .path-legend{display:flex;gap:22px;justify-content:center;margin-top:30px;font-size:.875rem;font-weight:600;}.path-legend>span{display:flex;align-items:center;gap:7px;}.path-legend i{display:block;width:20px;height:3px;border-radius:3px;}.check-key{background:#ba875d;}.return-key{background:#4d897a;}
+  .grade-track{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;padding:70px 12px;align-items:stretch;}
+  .path-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2;}.route{fill:none;stroke-width:2.2;stroke-linecap:round;transition:stroke-width .3s,opacity .3s;opacity:.5;}.check-route{stroke:#ba875d;stroke-dasharray:5 7;}.return-route{stroke:#4d897a;}.route.is-current{stroke-width:3.5;opacity:1;}.learner-marker{filter:drop-shadow(0 2px 3px #245b5022);}
+  .grade-card{--grade-accent:#426b62;--grade-tint:#e3efe6;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px 18px;background:#fff;border:1px solid #cfdfd5;border-radius:20px;box-shadow:0 5px 0 #d7e4da;transition:border-color .3s,box-shadow .3s;min-width:0;}
+  .grade-5{--grade-accent:#806496;--grade-tint:#eee6f5;}.grade-4{--grade-accent:#a16f40;--grade-tint:#f7e9d5;}.grade-card[data-active="true"]{border-color:var(--grade-accent);box-shadow:0 5px 0 var(--grade-tint),0 0 0 3px var(--grade-tint);}
+  .grade-badge{display:grid;place-items:center;gap:1px;width:68px;height:75px;border-radius:18px;background:var(--grade-tint);color:var(--grade-accent);transform:rotate(-4deg);margin-bottom:14px;}.grade-badge span{font-size:.75rem;letter-spacing:.08em;font-weight:750;padding-top:7px;}.grade-badge strong{font-size:2.5rem;line-height:1;padding-bottom:7px;font-weight:750;}.grade-content{min-width:0;}.grade-label{font-size:.8125rem;line-height:1.5;color:var(--grade-accent);font-weight:650;margin:0 0 7px;}.grade-content h3{font-size:1.15rem;line-height:1.3;font-weight:750;letter-spacing:-.02em;margin:0 0 9px;}.grade-content>p:last-child{font-size:.9375rem;line-height:1.6;color:#5a706c;margin:0;}.grade-art{color:var(--grade-accent);width:90px;height:48px;margin:14px 0 10px;}.grade-art svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;}.grade-art .art-fill{fill:var(--grade-tint);}.grade-art .block-check{stroke:var(--grade-accent);stroke-width:2;}.active-label{font-size:.75rem;line-height:1.5;font-weight:650;color:var(--grade-accent);opacity:0;}.grade-card[data-active="true"] .active-label{opacity:1;}
+  .learning-path[data-phase="build"] .grade-4 .grade-art{animation:foundation-glow 1.6s ease-in-out infinite;}
+  .path-narration{display:grid;grid-template-columns:auto 1fr;column-gap:18px;row-gap:18px;padding:22px 24px;background:#fff;border:1px solid #d5e2db;border-radius:16px;}.step-counter{font-size:1.5rem;font-weight:750;line-height:1.4;color:#2f6255;white-space:nowrap;}.step-counter span{font-size:.875rem;color:#6e877c;font-weight:500;}.step-copy{min-height:90px;}.step-copy h3{font-size:1.1rem;font-weight:750;line-height:1.4;margin:0 0 6px;}.step-copy p{font-size:1rem;line-height:1.6;color:#516b62;margin:0;max-width:70ch;}.path-controls{display:flex;flex-wrap:wrap;gap:8px;grid-column:2;}.path-controls button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:.875rem;font-weight:650;min-height:40px;padding:8px 13px;border:1px solid #c9dad1;border-radius:9px;background:#f5f8f4;color:#305d50;cursor:pointer;}.path-controls .path-play{background:#2d6155;color:white;border-color:#2d6155;}.path-controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}.path-controls button:hover{filter:brightness(.95);}.learning-path button:focus-visible{outline:3px solid #b58351;outline-offset:3px;}
+  .path-progress{display:flex;justify-content:center;gap:6px;margin-top:14px;}.path-progress button{display:grid;place-items:center;width:40px;height:32px;border:0;background:none;padding:6px;cursor:pointer;}.path-progress button>span{width:100%;height:5px;border-radius:5px;background:#d4dfd7;transition:background .2s;}.path-progress button[aria-current="step"]>span{background:#477866;}.path-note{font-size:.8125rem;line-height:1.6;color:#60796d;text-align:center;max-width:72ch;margin:7px auto 0;}
+  @keyframes foundation-glow{50%{filter:drop-shadow(0 0 7px #d6ab72);transform:translateY(-2px)}}
+  @container(max-width:680px){.path-heading{grid-template-columns:1fr;gap:18px;}.path-heading>p{max-width:none;}.grade-track{grid-template-columns:1fr;gap:28px;padding:38px 43px;}.grade-card{display:grid;grid-template-columns:58px 1fr;column-gap:14px;text-align:left;padding:18px 16px;align-items:center;}.grade-badge{width:58px;height:69px;margin:0;}.grade-badge strong{font-size:2rem;}.grade-art{display:none;}.active-label{grid-column:2;margin-top:6px;}.grade-content h3{font-size:1.1rem;}.grade-content>p:last-child{font-size:.9375rem;}.path-narration{padding:18px;gap:12px;}.path-controls{grid-column:1/-1;}.step-copy{min-height:110px;}}
+  @media(max-width:520px){.learning-path{padding:25px 14px 20px;border-radius:22px;}.path-heading{padding:0 7px;}.path-heading h2{font-size:1.75rem;}.path-legend{gap:14px;font-size:.8125rem;}.grade-track{padding-inline:33px;}.grade-card{grid-template-columns:1fr;justify-items:start;padding:15px 13px;}.grade-badge{display:flex;gap:7px;width:auto;height:auto;padding:7px 10px;margin-bottom:11px;border-radius:10px;transform:none;}.grade-badge strong{font-size:1.3rem;padding:0;}.grade-badge span{padding:0;}.active-label{grid-column:1;}.step-counter{font-size:1.2rem;}.path-narration{grid-template-columns:1fr;}.step-copy{min-height:134px;}.path-controls{gap:6px;}.path-controls button{padding-inline:10px;}}
+  @media(prefers-reduced-motion:reduce){.route,.grade-card,.path-progress button>span{transition:none;}.learning-path[data-phase="build"] .grade-4 .grade-art{animation:none;}}
+</style>

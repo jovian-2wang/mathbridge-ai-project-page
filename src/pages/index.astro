@@ -5,6 +5,7 @@ import { Font } from "astro:assets";
 import MathPlayground from "../components/MathPlayground.astro";
 import RoleVideos from "../components/RoleVideos.astro";
 import RoleSupport from "../components/RoleSupport.astro";
+import LearningPathAnimation from "../components/LearningPathAnimation.astro";
 import AcademicHeader from "../components/AcademicHeader.astro";
 import "../styles/global.css";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -105,6 +106,7 @@ const teams = [
           <MathPlayground />
         </article>
         <RoleSupport />
+        <LearningPathAnimation />
       </section>
       <section class="closing wrap colorful-closing"><p class="kicker">BUILT WITH EDUCATORS &amp; FAMILIES</p><h2>Connecting learning<br />across school and home.</h2><p>An early research prototype shaped through interdisciplinary co-design.</p></section>
     </main>

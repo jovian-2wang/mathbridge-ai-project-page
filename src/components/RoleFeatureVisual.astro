@@ -5,7 +5,7 @@ const {kind}=Astro.props;
 ---
 <div class={`mini-scene scene-${kind}`}>
   {kind==='textbook' && <div class="textbook-scene">
-    <div class="book-cover"><span class="book-spine"></span><span class="scene-label">CLASSROOM TEXTBOOK</span><strong>Bluebonnet<br/>Learning</strong><span>Grade 6 · Module 2</span><span class="book-flower" aria-hidden="true">✦</span></div>
+    <div class="book-cover"><span class="book-spine"></span><span class="scene-label">CLASSROOM TEXTBOOK</span><strong>Bluebonnet<br/>Learning</strong><span>Grade 6</span><span class="book-flower" aria-hidden="true">✦</span></div>
     <div class="lesson-link"><span class="link-line" aria-hidden="true"></span><span>Same lesson</span><span>Same task</span><span>Linked support</span></div>
   </div>}
   {kind==='skills' && <div class="skill-scene"><span class="scene-label">MICRO-SKILL EXAMPLE</span><div class="skill-title"><SupportIcon kind="skills"/><strong>Find a unit rate</strong></div><ul class="check-list"><li>Find the amount for one.</li><li>Keep the units in order.</li><li>Explain what it means.</li></ul></div>}
