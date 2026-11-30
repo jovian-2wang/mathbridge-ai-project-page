@@ -1,60 +1,111 @@
-<div class="math-playground" aria-label="Free math questions and personal exploration">
-  <div class="play-heading"><span>FREE TO ASK. FREE TO EXPLORE.</span><span aria-hidden="true">✦</span></div>
-  <h4>Your question. Your way.</h4>
-  <p class="play-caption">Bring a question, ask a follow-up, or try a different way to understand it.</p>
-  <div class="free-question"><span>YOU CAN ASK</span><p>“Can you explain this using basketball?”</p><p>“Why does it work? Can you draw it?”</p></div>
-  <div class="play-interests" aria-label="Example interest"><button data-interest="sports" aria-pressed="true">Basketball</button><button data-interest="music" aria-pressed="false">Music</button><button data-interest="cooking" aria-pressed="false">Cooking</button></div>
-  <label class="play-language">Read in <select aria-label="Example language"><option value="en">English</option><option value="zh">English + 中文</option><option value="es">English + Español</option></select></label>
-  <div class="play-scene"><div class="play-symbol" aria-hidden="true">◉</div><div><span class="play-topic">BASKETBALL PRACTICE</span><p class="play-question"></p><p class="play-translation" lang="zh"></p></div></div>
-  <label class="play-slider-label" for="play-quantity"><span class="play-unit">Baskets made</span><output for="play-quantity">3</output></label>
-  <input id="play-quantity" type="range" min="1" max="6" value="3" step="1" />
-  <div class="play-equation" aria-live="polite"><strong>3 × 2 = 6</strong><span>2 points for each basket</span></div>
-  <div class="play-controls"><button class="play-listen" type="button">◖)) Hear the question</button><button class="play-hint" type="button" aria-expanded="false">Why does it work? +</button></div>
-  <p class="play-explanation" hidden></p><p class="play-audio-status" role="status"></p>
-  <a class="free-ask-link" href="https://dmt7tei6dr4v7.cloudfront.net/" target="_blank" rel="noopener noreferrer">Ask your own math question ↗</a>
-  <small>Explore an example here, or start your own conversation in MathBridge.</small>
-</div>
+---
+import InterestScene from './InterestScene.astro';
+const interests = [
+  {id:'sports',label:'Basketball',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2 12h20M12 2v20M5 5c9 4 9 10 0 14M19 5c-9 4-9 10 0 14'},
+  {id:'music',label:'Music',icon:'M9 18V6l11-3v12M9 9l11-3M9 18c0 2-2 3-4 3s-3-1-3-2 2-3 4-3 3 1 3 2ZM20 15c0 2-2 3-4 3s-3-1-3-2 2-3 4-3 3 1 3 2Z'},
+  {id:'cooking',label:'Cooking',icon:'M3 11h18c-1 7-4 10-9 10S4 18 3 11ZM6 6c-2-2 2-2 0-4M12 6c-2-2 2-2 0-4M18 6c-2-2 2-2 0-4'},
+];
+---
+<section class="math-playground" data-context="sports" aria-labelledby="play-title">
+  <div class="play-heading"><span><i aria-hidden="true"></i> A WORLD BUILT AROUND YOU</span><span class="hello-sticker" aria-hidden="true">✦</span></div>
+  <h4 id="play-title">Your curiosity.<br /><em>Your kind of math.</em></h4>
+  <p class="play-caption">Ask freely. Make it familiar. See it your way.</p>
+
+  <div class="play-interests" role="group" aria-label="Choose an interest">
+    {interests.map(interest=><button type="button" data-interest={interest.id} aria-pressed={interest.id==='sports'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={interest.icon}/></svg>{interest.label}</button>)}
+  </div>
+  <div class="world-panel">
+    <div class="world-topline"><span class="play-topic">ON YOUR COURT</span><span class="context-tag">A picture that makes sense</span></div>
+    <InterestScene />
+    <div class="world-control"><label for="play-quantity" class="play-unit">Baskets made</label><output for="play-quantity">3</output></div>
+    <input id="play-quantity" type="range" min="1" max="6" value="3" step="1" aria-describedby="play-equation" />
+    <div class="play-equation" id="play-equation" aria-live="polite"><strong>3 × 2 = 6</strong><span>2 points for each basket</span></div>
+  </div>
+
+  <div class="language-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h12M9 2v2M5 7c1 4 4 7 8 9M13 4c0 6-4 11-10 13M14 22l4-12 4 12M15.5 18h5"/></svg>In your language</span><select aria-label="Explanation language"><option value="es" selected>EN + Español</option><option value="zh">EN + 中文</option><option value="en">English</option></select></div>
+  <div class="question-pair" aria-live="polite">
+    <div class="question-column"><span class="language-label">ENGLISH</span><p class="play-question">Each basket earns 2 points. How many points do 3 baskets earn?</p></div>
+    <div class="question-column translation-column"><span class="language-label" data-translation-label>ESPAÑOL</span><p class="play-translation" lang="es">Cada canasta vale 2 puntos. ¿Cuántos puntos valen 3 canastas?</p></div>
+  </div>
+  <div class="play-controls"><div class="listen-pair"><button class="play-listen" type="button" data-listen="en" aria-label="Read the question in English"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4ZM17 8c3 2 3 6 0 8M20 5c5 4 5 10 0 14"/></svg>Listen · EN</button><button class="play-listen" type="button" data-listen="translation">Escuchar · ES</button></div><button class="play-hint" type="button" aria-expanded="false" aria-controls="play-explanation">Why does it work? <span aria-hidden="true">+</span></button></div>
+  <div class="play-explanation" id="play-explanation" hidden><p data-explanation-en></p><p data-explanation-translation lang="es"></p></div>
+  <p class="play-audio-status" role="status"></p>
+  <a class="free-ask-link" href="https://dmt7tei6dr4v7.cloudfront.net/" target="_blank" rel="noopener noreferrer"><span>What would <em>you</em> like to ask?</span><span aria-hidden="true">↗</span></a>
+  <p class="play-footnote">Start your own conversation in MathBridge.</p>
+</section>
 <script>
- const playground = document.querySelector<HTMLElement>('.math-playground');
- if(playground){
-  const examples = {
-   sports:{title:'BASKETBALL PRACTICE',unit:'Baskets made',symbol:'◉',rate:'2 points for each basket',en:(n:number)=>`Each basket earns 2 points. How many points do ${n} baskets earn?`,zh:(n:number)=>`每次投篮得 2 分。投进 ${n} 次共得多少分？`,es:(n:number)=>`Cada canasta vale 2 puntos. ¿Cuántos puntos valen ${n} canastas?`},
-   music:{title:'YOUR PLAYLIST',unit:'Songs played',symbol:'♫',rate:'2 minutes for each song',en:(n:number)=>`Each song lasts 2 minutes. How long do ${n} songs last?`,zh:(n:number)=>`每首歌时长 2 分钟。${n} 首歌一共多长时间？`,es:(n:number)=>`Cada canción dura 2 minutos. ¿Cuánto duran ${n} canciones?`},
-   cooking:{title:'IN THE KITCHEN',unit:'Batches made',symbol:'◒',rate:'2 cups for each batch',en:(n:number)=>`Each batch needs 2 cups of flour. How many cups do ${n} batches need?`,zh:(n:number)=>`每份需要 2 杯面粉。${n} 份共需要多少杯？`,es:(n:number)=>`Cada tanda necesita 2 tazas de harina. ¿Cuántas tazas necesitan ${n} tandas?`}
-  };
-  let interest:keyof typeof examples='sports';
-  const slider=playground.querySelector<HTMLInputElement>('input')!;
-  const language=playground.querySelector<HTMLSelectElement>('select')!;
-  const hint=playground.querySelector<HTMLButtonElement>('.play-hint')!;
-  const explanation=playground.querySelector<HTMLElement>('.play-explanation')!;
-  const status=playground.querySelector<HTMLElement>('.play-audio-status')!;
-  const render=()=>{
-   const e=examples[interest],n=Number(slider.value);
-   playground.querySelector('.play-topic')!.textContent=e.title;
-   playground.querySelector('.play-unit')!.textContent=e.unit;
-   playground.querySelector('.play-symbol')!.textContent=e.symbol;
-   playground.querySelector('.play-question')!.textContent=e.en(n);
-   const translation=playground.querySelector<HTMLElement>('.play-translation')!;
-   translation.textContent=language.value==='zh'?e.zh(n):language.value==='es'?e.es(n):'';translation.lang=language.value;
-   playground.querySelector('output')!.textContent=String(n);
-   playground.querySelector('.play-equation strong')!.textContent=`${n} × 2 = ${n*2}`;
-   playground.querySelector('.play-equation span')!.textContent=e.rate;
-   explanation.textContent=`There are ${n} equal groups of 2. Add 2 ${n===1?'once':`${n} times`}, or multiply ${n} × 2. The amount per group stays the same.`;
-   playground.dataset.context=interest;
-   status.textContent='';
-  };
-  playground.querySelectorAll<HTMLButtonElement>('[data-interest]').forEach(button=>button.addEventListener('click',()=>{interest=button.dataset.interest as keyof typeof examples;playground.querySelectorAll('[data-interest]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));window.speechSynthesis?.cancel();render();}));
-  slider.addEventListener('input',render);language.addEventListener('change',()=>{window.speechSynthesis?.cancel();render();});
-  hint.addEventListener('click',()=>{explanation.hidden=!explanation.hidden;hint.setAttribute('aria-expanded',String(!explanation.hidden));hint.textContent=explanation.hidden?'Why does it work? +':'Hide explanation −';});
-  playground.querySelector('.play-listen')?.addEventListener('click',()=>{
-   if(!('speechSynthesis' in window)){status.textContent='Read-aloud is unavailable in this browser.';return;}
-   const e=examples[interest],n=Number(slider.value);window.speechSynthesis.cancel();
-   const utterance=new SpeechSynthesisUtterance(language.value==='zh'?e.zh(n):language.value==='es'?e.es(n):e.en(n));utterance.lang=language.value==='zh'?'zh-CN':language.value==='es'?'es-ES':'en-US';utterance.rate=.9;utterance.onerror=()=>{status.textContent='Audio could not play. Try another browser or voice.';};window.speechSynthesis.speak(utterance);
-  });render();
- }
+  const playground=document.querySelector<HTMLElement>('.math-playground');
+  if(playground){
+    const examples={
+      sports:{title:'ON YOUR COURT',unit:'Baskets made',result:'points',rate:'2 points for each basket',en:(n:number)=>`Each basket earns 2 points. How many points ${n===1?'does 1 basket':`do ${n} baskets`} earn?`,zh:(n:number)=>`每次投篮得 2 分。投进 ${n} 次，一共得多少分？`,es:(n:number)=>`Cada canasta vale 2 puntos. ¿Cuántos puntos ${n===1?'vale 1 canasta':`valen ${n} canastas`}?`,describe:(n:number)=>`${n} basketball icons represent ${n} baskets, each worth 2 points. ${n*2} points in total.`},
+      music:{title:'IN YOUR MUSIC STUDIO',unit:'Songs played',result:'minutes',rate:'2 minutes for each song',en:(n:number)=>`Each song lasts 2 minutes. How long ${n===1?'does 1 song':'do '+n+' songs'} last?`,zh:(n:number)=>`每首歌时长 2 分钟。听完 ${n} 首歌，一共需要多久？`,es:(n:number)=>`Cada canción dura 2 minutos. ¿Cuánto ${n===1?'dura 1 canción':`duran ${n} canciones`}?`,describe:(n:number)=>`${n} records represent ${n} songs, each lasting 2 minutes. ${n*2} minutes in total.`},
+      cooking:{title:'IN YOUR COSY KITCHEN',unit:'Batches made',result:'cups',rate:'2 cups for each batch',en:(n:number)=>`Each batch needs 2 cups of flour. How many cups ${n===1?'does 1 batch':'do '+n+' batches'} need?`,zh:(n:number)=>`每份需要 2 杯面粉。做 ${n} 份，一共需要几杯？`,es:(n:number)=>`Cada tanda necesita 2 tazas de harina. ¿Cuántas tazas ${n===1?'necesita 1 tanda':`necesitan ${n} tandas`}?`,describe:(n:number)=>`${n} mixing bowls represent ${n} batches. Each needs 2 cups of flour, for ${n*2} cups in total.`},
+    };
+    let interest:keyof typeof examples='sports',voiceRequest=0;
+    const slider=playground.querySelector<HTMLInputElement>('#play-quantity')!,language=playground.querySelector<HTMLSelectElement>('select')!;
+    const hint=playground.querySelector<HTMLButtonElement>('.play-hint')!,explanation=playground.querySelector<HTMLElement>('.play-explanation')!,status=playground.querySelector<HTMLElement>('.play-audio-status')!;
+    const text=(selector:string,value:string)=>{playground.querySelector(selector)!.textContent=value;};
+    const stopAudio=()=>{voiceRequest++;window.speechSynthesis?.cancel();status.textContent='';};
+    const render=()=>{
+      const example=examples[interest],n=Number(slider.value),bilingual=language.value!=='en',zh=language.value==='zh';
+      text('.play-topic',example.title);text('.play-unit',example.unit);text('output',String(n));text('.play-question',example.en(n));
+      text('.play-translation',bilingual?(zh?example.zh(n):example.es(n)):'');
+      playground.querySelector<HTMLElement>('.play-translation')!.lang=zh?'zh':'es';
+      playground.querySelector<HTMLElement>('.translation-column')!.hidden=!bilingual;
+      playground.querySelector('.question-pair')!.classList.toggle('one-language',!bilingual);
+      text('[data-translation-label]',zh?'中文':'ESPAÑOL');
+      const translatedListen=playground.querySelector<HTMLButtonElement>('[data-listen="translation"]')!;
+      translatedListen.hidden=!bilingual;translatedListen.textContent=zh?'朗读 · 中文':'Escuchar · ES';translatedListen.setAttribute('aria-label',zh?'用中文朗读问题':'Leer la pregunta en español');
+      text('.play-equation strong',`${n} × 2 = ${n*2}`);text('.play-equation > span',example.rate);
+      playground.querySelectorAll<SVGSVGElement>('[data-scene]').forEach(scene=>{
+        const active=scene.dataset.scene===interest;scene.dataset.hidden=String(!active);
+        scene.querySelectorAll<SVGGElement>('[data-token]').forEach(token=>token.dataset.hidden=String(Number(token.dataset.token)>=n));
+        scene.querySelector('[data-scene-result]')!.textContent=`${n*2} ${example.result}`;
+        if(active)scene.querySelector('desc')!.textContent=example.describe(n);
+      });
+      text('[data-explanation-en]',`${n} equal ${n===1?'group':'groups'}, with 2 in each. Multiply ${n} × 2 to get ${n*2} ${example.result}.`);
+      text('[data-explanation-translation]',bilingual?(zh?`${n} 组，每组有 2。把每一组相加，就是 ${n} × 2 = ${n*2}。`:`${n} ${n===1?'grupo igual':'grupos iguales'}, con 2 en cada uno: ${n} × 2 = ${n*2}.`):'');
+      playground.querySelector<HTMLElement>('[data-explanation-translation]')!.lang=zh?'zh':'es';
+      playground.dataset.context=interest;slider.style.setProperty('--range-fill',`${(n-1)/5*100}%`);
+    };
+    playground.querySelectorAll<HTMLButtonElement>('[data-interest]').forEach(button=>button.addEventListener('click',()=>{
+      interest=button.dataset.interest as keyof typeof examples;
+      playground.querySelectorAll('[data-interest]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+      stopAudio();render();
+    }));
+    slider.addEventListener('input',()=>{stopAudio();render();});language.addEventListener('change',()=>{stopAudio();render();});
+    hint.addEventListener('click',()=>{explanation.hidden=!explanation.hidden;hint.setAttribute('aria-expanded',String(!explanation.hidden));hint.innerHTML=explanation.hidden?'Why does it work? <span aria-hidden="true">+</span>':'Hide explanation <span aria-hidden="true">−</span>';});
+    playground.querySelectorAll<HTMLButtonElement>('[data-listen]').forEach(button=>button.addEventListener('click',()=>{
+      if(!('speechSynthesis' in window)){status.textContent='Read-aloud is unavailable in this browser.';return;}
+      stopAudio();const request=voiceRequest,example=examples[interest],n=Number(slider.value),lang=button.dataset.listen==='en'?'en':language.value;
+      const utterance=new SpeechSynthesisUtterance(lang==='zh'?example.zh(n):lang==='es'?example.es(n):example.en(n));utterance.lang=lang==='zh'?'zh-CN':lang==='es'?'es-ES':'en-US';utterance.rate=.9;
+      utterance.onstart=()=>{if(request===voiceRequest)status.textContent='Reading the question…';};utterance.onend=()=>{if(request===voiceRequest)status.textContent='';};utterance.onerror=()=>{if(request===voiceRequest)status.textContent='Audio could not play. Please try another available voice.';};window.speechSynthesis.speak(utterance);
+    }));render();
+  }
 </script>
 <style>
-.free-question{margin-top:18px;padding:14px 16px;background:#fff9;border:1px solid #dfc6b2;border-radius:12px}.free-question span{display:block;font-size:.75rem;letter-spacing:.08em;font-weight:700;color:#785a46;margin-bottom:7px}.free-question p{font-size:.9375rem;line-height:1.6}.free-question p+p{margin-top:5px}.free-ask-link{display:inline-flex;padding:11px 15px;margin:4px 0 16px;background:#254f4c;color:white;border-radius:9px;font-size:.9375rem;font-weight:650;text-decoration:none}
-
-.math-playground{background:#f8e5d5;padding:28px;border-radius:24px;box-shadow:10px 12px 0 #edcfba;position:relative;min-width:0;transition:background .25s}.math-playground[data-context=music]{background:#ece6f8;box-shadow:10px 12px 0 #dad0ed}.math-playground[data-context=cooking]{background:#e6efdc;box-shadow:10px 12px 0 #cfddbe}.play-heading{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;letter-spacing:.13em;color:#684f3d}.play-heading span:last-child{font-size:29px;color:#ba6a44}.math-playground h4{font-size:27px;font-weight:600;margin:8px 0}.play-caption{font-size:12px;line-height:1.7;color:#655f59}.play-interests{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 14px}.math-playground button{cursor:pointer;font:inherit}.play-interests button{border:1px solid #b6a895;background:#fff8;padding:7px 11px;border-radius:24px;font-size:11px}.play-interests button[aria-pressed=true]{background:#254f4c;border-color:#254f4c;color:white}.play-language{display:flex;align-items:center;gap:10px;font-size:11px}.play-language select{padding:7px;border:1px solid #b6a895;border-radius:6px;background:#fff9;max-width:100%}.play-scene{display:flex;align-items:center;gap:16px;margin:25px 0;min-height:108px}.play-symbol{width:64px;height:64px;flex-shrink:0;border-radius:50%;background:#d98554;color:#fff7ea;font-size:47px;display:grid;place-items:center}.play-topic{font-size:9px;letter-spacing:.12em;color:#665849;font-weight:700}.play-question{font-size:15px;line-height:1.6;margin:6px 0}.play-translation{font-size:12px;line-height:1.6;color:#655f59}.play-slider-label{display:flex;justify-content:space-between;align-items:center;font-size:12px}.play-slider-label output{font-weight:750;font-size:20px}.math-playground input[type=range]{width:100%;accent-color:#245d56;margin:14px 0;cursor:pointer}.play-equation{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fffc;border-radius:12px;padding:15px}.play-equation strong{font-size:23px;white-space:nowrap}.play-equation span{font-size:10px;max-width:95px;line-height:1.6}.play-controls{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:20px 0 12px}.play-controls button{border:0;background:transparent;color:#254f4c;font-size:11px;font-weight:600;padding:4px 0}.play-explanation,.play-audio-status{font-size:12px;line-height:1.7;margin-bottom:12px}.math-playground small{display:block;font-size:9px;line-height:1.6;color:#71665d}.math-playground :focus-visible{outline:3px solid #346765;outline-offset:3px}@media(prefers-reduced-motion:reduce){.math-playground{transition:none}}@media(max-width:600px){.math-playground{padding:22px;box-shadow:5px 7px 0 #edcfba}.play-scene{gap:10px}.play-symbol{width:47px;height:47px;font-size:34px}}
+  .math-playground{--scene-accent:#a75c3c;--scene-tint:#fff7eb;--scene-line:#e8d4bf;min-width:0;padding:26px;border:1px solid var(--scene-line);border-radius:28px;background:linear-gradient(145deg,#fffaf1,#f6e9d9);box-shadow:0 18px 45px #71543812,5px 6px 0 #edddc9;position:relative;color:#234b4b;transition:background .3s,border-color .3s;}
+  .math-playground[data-context=music]{--scene-accent:#79618f;--scene-tint:#f6f2fc;--scene-line:#dcd2e7;background:linear-gradient(145deg,#faf7fe,#eee7f5);box-shadow:0 18px 45px #62507912,5px 6px 0 #e0d6eb;}
+  .math-playground[data-context=cooking]{--scene-accent:#627c4d;--scene-tint:#f4f8ee;--scene-line:#d4dfc7;background:linear-gradient(145deg,#fbfcf4,#e9f1df);box-shadow:0 18px 45px #526c4812,5px 6px 0 #dbe6d1;}
+  .play-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--scene-accent);font-size:.69rem;font-weight:750;letter-spacing:.08em;}
+  .play-heading>span:first-child{display:flex;align-items:center;gap:7px;}.play-heading i{width:6px;height:6px;background:currentColor;border-radius:50%;flex-shrink:0;}
+  .hello-sticker{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--scene-line);border-radius:12px;transform:rotate(9deg);background:#fff9;font-size:22px;}
+  .math-playground h4{font-size:clamp(1.6rem,2.5vw,2rem);line-height:1.12;letter-spacing:-.04em;font-weight:750;margin:12px 0;}.math-playground h4 em{font-style:normal;color:var(--scene-accent);}
+  .play-caption{font-size:.9375rem;line-height:1.6;color:#65726a;}
+  .play-interests{display:flex;gap:7px;margin:20px 0 16px;}.play-interests button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:45px;min-width:0;padding:9px 8px;border:1px solid var(--scene-line);border-radius:14px;background:#fff9;color:#4e625b;font-family:inherit;font-size:.8125rem;font-weight:650;cursor:pointer;transition:transform .15s,background .2s;}.play-interests button:hover{transform:translateY(-2px);}.play-interests button[aria-pressed=true]{border-color:#285c56;background:#285c56;color:#fff;box-shadow:0 3px 0 #173f39;}
+  .play-interests svg,.language-row svg,.play-listen svg{width:19px;height:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+  .world-panel{background:#fff9;border:1px solid var(--scene-line);border-radius:22px;padding:12px;}.world-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:1px 3px 10px;}.play-topic{font-size:.64rem;font-weight:750;letter-spacing:.08em;}.context-tag{font-size:.65rem;color:#747970;}
+  .world-control{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 0;font-size:.8125rem;font-weight:600;}.world-control output{display:grid;place-items:center;min-width:30px;height:27px;padding:0 8px;border-radius:8px;background:var(--scene-tint);border:1px solid var(--scene-line);font-size:1rem;font-weight:750;}
+  #play-quantity{--range-fill:40%;display:block;width:100%;height:6px;margin:14px 0 18px;appearance:none;border-radius:10px;background:linear-gradient(to right,#366f61 var(--range-fill),#dce4da var(--range-fill));cursor:pointer;}
+  #play-quantity::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border:3px solid white;border-radius:50%;background:#366f61;box-shadow:0 1px 6px #224c4933;}#play-quantity::-moz-range-thumb{width:15px;height:15px;border:3px solid white;border-radius:50%;background:#366f61;}
+  .play-equation{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:11px 13px;border-radius:12px;background:var(--scene-tint);}.play-equation strong{font-size:1.5rem;font-weight:750;white-space:nowrap;letter-spacing:-.04em;}.play-equation>span{max-width:135px;font-size:.75rem;line-height:1.4;color:#5e6e64;}
+  .language-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px;font-size:.8125rem;font-weight:650;}.language-row>span{display:flex;gap:7px;align-items:center;}.language-row select{max-width:52%;padding:9px 28px 9px 10px;background:#fffc;border:1px solid var(--scene-line);border-radius:10px;font:inherit;color:#365c56;cursor:pointer;}
+  .question-pair{display:grid;grid-template-columns:1fr 1fr;background:#fff9;border:1px solid var(--scene-line);border-radius:16px;overflow:hidden;}.question-pair.one-language{grid-template-columns:1fr;}.question-column{padding:14px;}.translation-column{border-left:1px dashed var(--scene-line);background:var(--scene-tint);}.language-label{display:block;color:var(--scene-accent);font-size:.65rem;font-weight:750;letter-spacing:.08em;margin-bottom:7px;}.question-column p{font-size:.875rem;line-height:1.65;font-weight:500;}
+  .play-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin:9px 0 12px;}.listen-pair{display:flex;flex-wrap:wrap;gap:14px;}.play-controls button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:6px 0;background:none;border:0;color:#366459;font-family:inherit;font-size:.75rem;font-weight:650;cursor:pointer;}.play-listen svg{width:16px;height:16px;}.play-controls button:hover{text-decoration:underline;text-underline-offset:4px;}.play-hint>span{font-size:1rem;}
+  .play-explanation{padding:14px;border-radius:12px;border:1px solid var(--scene-line);background:#fffa;margin-bottom:14px;}.play-explanation p{font-size:.875rem;line-height:1.6;}.play-explanation p+p:not(:empty){margin-top:9px;color:#697568;}.play-audio-status{font-size:.75rem;line-height:1.5;}.play-audio-status:not(:empty){margin-bottom:12px;}
+  .free-ask-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;background:#285c56;color:white;border-radius:13px;text-decoration:none;font-size:.9375rem;font-weight:650;box-shadow:0 3px 0 #173f39;}.free-ask-link:hover{background:#204d47;}.free-ask-link em{font-style:normal;color:#f4d997;}.free-ask-link>span:last-child{font-size:1.3rem;}.play-footnote{text-align:center;font-size:.6875rem;line-height:1.5;color:#7b7c70;margin:12px 0 0;}
+  .math-playground [hidden]{display:none!important;}.math-playground :focus-visible{outline:3px solid #7e9f6f;outline-offset:4px;}
+  @media(max-width:600px){.math-playground{padding:20px;border-radius:24px;}.context-tag{display:none;}.play-interests{gap:5px;}.play-interests button{font-size:.75rem;gap:5px;}.play-heading{font-size:.65rem;}.question-column{padding:12px;}.language-row{gap:8px;font-size:.75rem;}.language-row select{padding-left:8px;}.play-equation strong{font-size:1.35rem;}}
+  @media(max-width:370px){.math-playground{padding:16px;}.question-pair{grid-template-columns:1fr;}.translation-column{border-left:0;border-top:1px dashed var(--scene-line);}.play-interests svg{width:15px;height:15px;}.language-row>span{gap:4px;}.language-row>span svg{display:none;}}
+  @media(prefers-reduced-motion:reduce){.math-playground,.play-interests button{transition:none;}.play-interests button:hover{transform:none;}}
 </style>

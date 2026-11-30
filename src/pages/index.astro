@@ -91,7 +91,16 @@ const teams = [
           <CurriculumExplorer />
         </article>
         <article class="feature-row reverse" id="free-math">
-          <div class="feature-copy"><p class="module-label">03 / FREE MATH HELP</p><h3>Freedom to ask. Room to explore.</h3><p>Students can bring their own math questions, ask why, request another explanation and explore an idea in their own way. Choose familiar contexts and language support, then keep the conversation going at your own pace.</p></div>
+          <div class="feature-copy free-math-copy">
+            <p class="module-label">03 / FREE MATH HELP</p>
+            <h3>Their interests.<br />Their language.<br /><span>Their way into math.</span></h3>
+            <p>Start with any math question. Follow a curiosity, ask why, or explore another way to understand.</p>
+            <ul class="personal-learning">
+              <li><span class="learning-icon interest-icon" aria-hidden="true">✦</span><div><strong>Built around their interests</strong><p>Basketball, music, cooking—their world becomes the context.</p></div></li>
+              <li><span class="learning-icon language-icon" aria-hidden="true">Aa</span><div><strong>Two languages. One idea.</strong><p>Read English alongside Spanish or Chinese, and listen in either language.</p></div></li>
+              <li><span class="learning-icon picture-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 6-5 4 3 3-6 4 7"/></svg></span><div><strong>Pictures with a purpose</strong><p>Turn an abstract relationship into a familiar scene they can explore.</p></div></li>
+            </ul>
+          </div>
           <MathPlayground />
         </article>
         <div class="insight-pair" id="role-support">
@@ -306,4 +315,19 @@ const teams = [
 
 <style>
 .people-story{max-width:1050px;margin:8px auto 55px;background:#fcf7ee;border-radius:26px;overflow:hidden}.people-story img{width:100%;height:auto;display:block}.people-story figcaption{display:flex;justify-content:space-around;gap:15px;margin:0;padding:0 25px 25px;font-size:13px;font-weight:600;color:#365d56}.people-story figcaption span{text-align:center;flex:1}@media(max-width:600px){.people-story{margin-bottom:35px;border-radius:18px}.people-story figcaption{padding:0 12px 18px;gap:8px;font-size:10px}}
+</style>
+
+<style is:global>
+  #free-math{grid-template-columns:1.13fr .87fr;gap:52px;}
+  #free-math .free-math-copy h3{font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.17;font-weight:700;letter-spacing:-.035em;margin:18px 0;}
+  #free-math .free-math-copy h3>span{color:#ae6a47;}
+  #free-math .free-math-copy>p:last-of-type{font-size:1rem;line-height:1.75;color:var(--mb-muted);}
+  .personal-learning{display:grid;gap:24px;margin:30px 0 0;padding:0;list-style:none;}
+  .personal-learning li{display:flex;align-items:flex-start;gap:14px;}
+  .learning-icon{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:13px;font-size:24px;font-weight:650;transform:rotate(-5deg);}
+  .interest-icon{background:#f5e2cc;color:#af7049;}.language-icon{background:#e9e2f3;color:#78678f;font-size:16px;transform:rotate(5deg);}.picture-icon{background:#e2ecda;color:#637f53;}
+  .picture-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+  .personal-learning strong{display:block;font-size:1rem;font-weight:700;line-height:1.4;margin:0 0 5px;}.personal-learning p{font-size:.9375rem;line-height:1.65;color:#68786f;}
+  @media(max-width:800px){#free-math{grid-template-columns:1fr;gap:30px;}#free-math .feature-copy{order:0;}#free-math .math-playground{max-width:570px;width:100%;margin-inline:auto;}.personal-learning{grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px;}.personal-learning li{display:block;}.learning-icon{margin-bottom:12px;}.personal-learning strong{font-size:.9375rem;}.personal-learning p{font-size:.875rem;}}
+  @media(max-width:480px){.personal-learning{grid-template-columns:1fr;gap:18px;}.personal-learning li{display:flex;}.learning-icon{margin-bottom:0;}}
 </style>
