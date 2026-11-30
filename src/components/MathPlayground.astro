@@ -15,17 +15,17 @@ const interests = [
     {interests.map(interest=><button type="button" data-interest={interest.id} aria-pressed={interest.id==='sports'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={interest.icon}/></svg>{interest.label}</button>)}
   </div>
   <div class="world-panel">
-    <div class="world-topline"><span class="play-topic">ON YOUR COURT</span><span class="context-tag">A picture that makes sense</span></div>
+    <div class="world-topline"><span class="play-topic">ON YOUR COURT</span><span class="context-tag">Ratios &amp; percentages</span></div>
     <InterestScene />
-    <div class="world-control"><label for="play-quantity" class="play-unit">Baskets made</label><output for="play-quantity">3</output></div>
-    <input id="play-quantity" type="range" min="1" max="6" value="3" step="1" aria-describedby="play-equation" />
-    <div class="play-equation" id="play-equation" aria-live="polite"><strong>3 × 2 = 6</strong><span>2 points for each basket</span></div>
+    <div class="world-control"><label for="play-quantity" class="play-unit">Future free-throw attempts</label><output for="play-quantity">40</output></div>
+    <input id="play-quantity" type="range" min="20" max="60" value="40" step="4" aria-describedby="play-equation" />
+    <div class="play-equation" id="play-equation" aria-live="polite"><strong>30 expected makes</strong><span>18 / 24 = 75% · 40 × ¾ = 30</span></div>
   </div>
 
   <div class="language-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h12M9 2v2M5 7c1 4 4 7 8 9M13 4c0 6-4 11-10 13M14 22l4-12 4 12M15.5 18h5"/></svg>In your language</span><select aria-label="Explanation language"><option value="es" selected>EN + Español</option><option value="zh">EN + 中文</option><option value="en">English</option></select></div>
   <div class="question-pair" aria-live="polite">
-    <div class="question-column"><span class="language-label">ENGLISH</span><p class="play-question">Each basket earns 2 points. How many points do 3 baskets earn?</p></div>
-    <div class="question-column translation-column"><span class="language-label" data-translation-label>ESPAÑOL</span><p class="play-translation" lang="es">Cada canasta vale 2 puntos. ¿Cuántos puntos valen 3 canastas?</p></div>
+    <div class="question-column"><span class="language-label">ENGLISH</span><p class="play-question">I made 18 of 24 free throws. At the same shooting rate, how many would I make in 40 attempts? How does a percentage help?</p></div>
+    <div class="question-column translation-column"><span class="language-label" data-translation-label>ESPAÑOL</span><p class="play-translation" lang="es">Encesté 18 de 24 tiros libres. Con el mismo porcentaje de acierto, ¿cuántos encestaría en 40 intentos?</p></div>
   </div>
   <div class="play-controls"><div class="listen-pair"><button class="play-listen" type="button" data-listen="en" aria-label="Read the question in English"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4ZM17 8c3 2 3 6 0 8M20 5c5 4 5 10 0 14"/></svg>Listen · EN</button><button class="play-listen" type="button" data-listen="translation">Escuchar · ES</button></div><button class="play-hint" type="button" aria-expanded="false" aria-controls="play-explanation">Why does it work? <span aria-hidden="true">+</span></button></div>
   <div class="play-explanation" id="play-explanation" hidden><p data-explanation-en></p><p data-explanation-translation lang="es"></p></div>
@@ -34,51 +34,57 @@ const interests = [
   <p class="play-footnote">Start your own conversation in MathBridge.</p>
 </section>
 <script>
+  import {scenario,settings,mixed,type Interest} from "../lib/interestExamples";
   const playground=document.querySelector<HTMLElement>('.math-playground');
   if(playground){
-    const examples={
-      sports:{title:'ON YOUR COURT',unit:'Baskets made',result:'points',rate:'2 points for each basket',en:(n:number)=>`Each basket earns 2 points. How many points ${n===1?'does 1 basket':`do ${n} baskets`} earn?`,zh:(n:number)=>`每次投篮得 2 分。投进 ${n} 次，一共得多少分？`,es:(n:number)=>`Cada canasta vale 2 puntos. ¿Cuántos puntos ${n===1?'vale 1 canasta':`valen ${n} canastas`}?`,describe:(n:number)=>`${n} basketball icons represent ${n} baskets, each worth 2 points. ${n*2} points in total.`},
-      music:{title:'IN YOUR MUSIC STUDIO',unit:'Songs played',result:'minutes',rate:'2 minutes for each song',en:(n:number)=>`Each song lasts 2 minutes. How long ${n===1?'does 1 song':'do '+n+' songs'} last?`,zh:(n:number)=>`每首歌时长 2 分钟。听完 ${n} 首歌，一共需要多久？`,es:(n:number)=>`Cada canción dura 2 minutos. ¿Cuánto ${n===1?'dura 1 canción':`duran ${n} canciones`}?`,describe:(n:number)=>`${n} records represent ${n} songs, each lasting 2 minutes. ${n*2} minutes in total.`},
-      cooking:{title:'IN YOUR COSY KITCHEN',unit:'Batches made',result:'cups',rate:'2 cups for each batch',en:(n:number)=>`Each batch needs 2 cups of flour. How many cups ${n===1?'does 1 batch':'do '+n+' batches'} need?`,zh:(n:number)=>`每份需要 2 杯面粉。做 ${n} 份，一共需要几杯？`,es:(n:number)=>`Cada tanda necesita 2 tazas de harina. ¿Cuántas tazas ${n===1?'necesita 1 tanda':`necesitan ${n} tandas`}?`,describe:(n:number)=>`${n} mixing bowls represent ${n} batches. Each needs 2 cups of flour, for ${n*2} cups in total.`},
-    };
-    let interest:keyof typeof examples='sports',voiceRequest=0;
+    let interest:Interest='sports',voiceRequest=0;
     const slider=playground.querySelector<HTMLInputElement>('#play-quantity')!,language=playground.querySelector<HTMLSelectElement>('select')!;
     const hint=playground.querySelector<HTMLButtonElement>('.play-hint')!,explanation=playground.querySelector<HTMLElement>('.play-explanation')!,status=playground.querySelector<HTMLElement>('.play-audio-status')!;
     const text=(selector:string,value:string)=>{playground.querySelector(selector)!.textContent=value;};
     const stopAudio=()=>{voiceRequest++;window.speechSynthesis?.cancel();status.textContent='';};
     const render=()=>{
-      const example=examples[interest],n=Number(slider.value),bilingual=language.value!=='en',zh=language.value==='zh';
-      text('.play-topic',example.title);text('.play-unit',example.unit);text('output',String(n));text('.play-question',example.en(n));
-      text('.play-translation',bilingual?(zh?example.zh(n):example.es(n)):'');
+      const n=Number(slider.value),example=scenario(interest,n),config=settings[interest],bilingual=language.value!=='en',zh=language.value==='zh';
+      text('.play-topic',config.title);text('.context-tag',config.skill);text('.play-unit',config.unit);text('output',String(n));text('.play-question',example.en);
+      text('.play-translation',bilingual?(zh?example.zh:example.es):'');
       playground.querySelector<HTMLElement>('.play-translation')!.lang=zh?'zh':'es';
       playground.querySelector<HTMLElement>('.translation-column')!.hidden=!bilingual;
       playground.querySelector('.question-pair')!.classList.toggle('one-language',!bilingual);
       text('[data-translation-label]',zh?'中文':'ESPAÑOL');
       const translatedListen=playground.querySelector<HTMLButtonElement>('[data-listen="translation"]')!;
       translatedListen.hidden=!bilingual;translatedListen.textContent=zh?'朗读 · 中文':'Escuchar · ES';translatedListen.setAttribute('aria-label',zh?'用中文朗读问题':'Leer la pregunta en español');
-      text('.play-equation strong',`${n} × 2 = ${n*2}`);text('.play-equation > span',example.rate);
+      text('.play-equation strong',example.result);text('.play-equation > span',example.method);
       playground.querySelectorAll<SVGSVGElement>('[data-scene]').forEach(scene=>{
         const active=scene.dataset.scene===interest;scene.dataset.hidden=String(!active);
-        scene.querySelectorAll<SVGGElement>('[data-token]').forEach(token=>token.dataset.hidden=String(Number(token.dataset.token)>=n));
-        scene.querySelector('[data-scene-result]')!.textContent=`${n*2} ${example.result}`;
-        if(active)scene.querySelector('desc')!.textContent=example.describe(n);
+        if(!active)return;
+        scene.querySelector('[data-scene-result]')!.textContent=example.sceneResult;
+        scene.querySelector('[data-scene-detail]')!.textContent=example.sceneDetail;
+        scene.querySelector('desc')!.textContent=example.description;
+        if(interest==='music')scene.querySelectorAll<SVGGElement>('[data-track]').forEach(track=>{track.dataset.played=String(Number(track.dataset.track)<example.metrics.completed!);});
+        if(interest==='cooking'){
+          [['flour',example.metrics.flour!],['milk',example.metrics.milk!]].forEach(([ingredient,amount])=>{
+            const fill=scene.querySelector<SVGRectElement>(`[data-ingredient-fill="${ingredient}"]`)!;
+            const height=Number(amount)/5*100;fill.setAttribute('height',String(height));fill.setAttribute('y',String(191-height));
+            scene.querySelector(`[data-ingredient-value="${ingredient}"]`)!.textContent=`${mixed(Number(amount))} cups`;
+          });
+        }
       });
-      text('[data-explanation-en]',`${n} equal ${n===1?'group':'groups'}, with 2 in each. Multiply ${n} × 2 to get ${n*2} ${example.result}.`);
-      text('[data-explanation-translation]',bilingual?(zh?`${n} 组，每组有 2。把每一组相加，就是 ${n} × 2 = ${n*2}。`:`${n} ${n===1?'grupo igual':'grupos iguales'}, con 2 en cada uno: ${n} × 2 = ${n*2}.`):'');
+      text('[data-explanation-en]',example.explanationEn);
+      text('[data-explanation-translation]',bilingual?(zh?example.explanationZh:example.explanationEs):'');
       playground.querySelector<HTMLElement>('[data-explanation-translation]')!.lang=zh?'zh':'es';
-      playground.dataset.context=interest;slider.style.setProperty('--range-fill',`${(n-1)/5*100}%`);
+      playground.dataset.context=interest;slider.style.setProperty('--range-fill',`${(n-config.min)/(config.max-config.min)*100}%`);
     };
     playground.querySelectorAll<HTMLButtonElement>('[data-interest]').forEach(button=>button.addEventListener('click',()=>{
-      interest=button.dataset.interest as keyof typeof examples;
+      interest=button.dataset.interest as Interest;
       playground.querySelectorAll('[data-interest]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+      const config=settings[interest];slider.min=String(config.min);slider.max=String(config.max);slider.step=String(config.step);slider.value=String(config.initial);
       stopAudio();render();
     }));
     slider.addEventListener('input',()=>{stopAudio();render();});language.addEventListener('change',()=>{stopAudio();render();});
     hint.addEventListener('click',()=>{explanation.hidden=!explanation.hidden;hint.setAttribute('aria-expanded',String(!explanation.hidden));hint.innerHTML=explanation.hidden?'Why does it work? <span aria-hidden="true">+</span>':'Hide explanation <span aria-hidden="true">−</span>';});
     playground.querySelectorAll<HTMLButtonElement>('[data-listen]').forEach(button=>button.addEventListener('click',()=>{
       if(!('speechSynthesis' in window)){status.textContent='Read-aloud is unavailable in this browser.';return;}
-      stopAudio();const request=voiceRequest,example=examples[interest],n=Number(slider.value),lang=button.dataset.listen==='en'?'en':language.value;
-      const utterance=new SpeechSynthesisUtterance(lang==='zh'?example.zh(n):lang==='es'?example.es(n):example.en(n));utterance.lang=lang==='zh'?'zh-CN':lang==='es'?'es-ES':'en-US';utterance.rate=.9;
+      stopAudio();const request=voiceRequest,example=scenario(interest,Number(slider.value)),lang=button.dataset.listen==='en'?'en':language.value;
+      const utterance=new SpeechSynthesisUtterance(lang==='zh'?example.zh:lang==='es'?example.es:example.en);utterance.lang=lang==='zh'?'zh-CN':lang==='es'?'es-ES':'en-US';utterance.rate=.9;
       utterance.onstart=()=>{if(request===voiceRequest)status.textContent='Reading the question…';};utterance.onend=()=>{if(request===voiceRequest)status.textContent='';};utterance.onerror=()=>{if(request===voiceRequest)status.textContent='Audio could not play. Please try another available voice.';};window.speechSynthesis.speak(utterance);
     }));render();
   }
@@ -98,14 +104,14 @@ const interests = [
   .world-control{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 0;font-size:.8125rem;font-weight:600;}.world-control output{display:grid;place-items:center;min-width:30px;height:27px;padding:0 8px;border-radius:8px;background:var(--scene-tint);border:1px solid var(--scene-line);font-size:1rem;font-weight:750;}
   #play-quantity{--range-fill:40%;display:block;width:100%;height:6px;margin:14px 0 18px;appearance:none;border-radius:10px;background:linear-gradient(to right,#366f61 var(--range-fill),#dce4da var(--range-fill));cursor:pointer;}
   #play-quantity::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border:3px solid white;border-radius:50%;background:#366f61;box-shadow:0 1px 6px #224c4933;}#play-quantity::-moz-range-thumb{width:15px;height:15px;border:3px solid white;border-radius:50%;background:#366f61;}
-  .play-equation{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:11px 13px;border-radius:12px;background:var(--scene-tint);}.play-equation strong{font-size:1.5rem;font-weight:750;white-space:nowrap;letter-spacing:-.04em;}.play-equation>span{max-width:135px;font-size:.75rem;line-height:1.4;color:#5e6e64;}
+  .play-equation{display:grid;gap:7px;padding:11px 13px;border-radius:12px;background:var(--scene-tint);}.play-equation strong{font-size:1.3rem;font-weight:750;line-height:1.35;letter-spacing:-.025em;}.play-equation>span{font-size:.8125rem;line-height:1.6;color:#5e6e64;}
   .language-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px;font-size:.8125rem;font-weight:650;}.language-row>span{display:flex;gap:7px;align-items:center;}.language-row select{max-width:52%;padding:9px 28px 9px 10px;background:#fffc;border:1px solid var(--scene-line);border-radius:10px;font:inherit;color:#365c56;cursor:pointer;}
   .question-pair{display:grid;grid-template-columns:1fr 1fr;background:#fff9;border:1px solid var(--scene-line);border-radius:16px;overflow:hidden;}.question-pair.one-language{grid-template-columns:1fr;}.question-column{padding:14px;}.translation-column{border-left:1px dashed var(--scene-line);background:var(--scene-tint);}.language-label{display:block;color:var(--scene-accent);font-size:.65rem;font-weight:750;letter-spacing:.08em;margin-bottom:7px;}.question-column p{font-size:.875rem;line-height:1.65;font-weight:500;}
   .play-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin:9px 0 12px;}.listen-pair{display:flex;flex-wrap:wrap;gap:14px;}.play-controls button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:6px 0;background:none;border:0;color:#366459;font-family:inherit;font-size:.75rem;font-weight:650;cursor:pointer;}.play-listen svg{width:16px;height:16px;}.play-controls button:hover{text-decoration:underline;text-underline-offset:4px;}.play-hint>span{font-size:1rem;}
   .play-explanation{padding:14px;border-radius:12px;border:1px solid var(--scene-line);background:#fffa;margin-bottom:14px;}.play-explanation p{font-size:.875rem;line-height:1.6;}.play-explanation p+p:not(:empty){margin-top:9px;color:#697568;}.play-audio-status{font-size:.75rem;line-height:1.5;}.play-audio-status:not(:empty){margin-bottom:12px;}
   .free-ask-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;background:#285c56;color:white;border-radius:13px;text-decoration:none;font-size:.9375rem;font-weight:650;box-shadow:0 3px 0 #173f39;}.free-ask-link:hover{background:#204d47;}.free-ask-link em{font-style:normal;color:#f4d997;}.free-ask-link>span:last-child{font-size:1.3rem;}.play-footnote{text-align:center;font-size:.6875rem;line-height:1.5;color:#7b7c70;margin:12px 0 0;}
   .math-playground [hidden]{display:none!important;}.math-playground :focus-visible{outline:3px solid #7e9f6f;outline-offset:4px;}
-  @media(max-width:600px){.math-playground{padding:20px;border-radius:24px;}.context-tag{display:none;}.play-interests{gap:5px;}.play-interests button{font-size:.75rem;gap:5px;}.play-heading{font-size:.65rem;}.question-column{padding:12px;}.language-row{gap:8px;font-size:.75rem;}.language-row select{padding-left:8px;}.play-equation strong{font-size:1.35rem;}}
+  @media(max-width:600px){.math-playground{padding:20px;border-radius:24px;}.context-tag{display:none;}.play-interests{gap:5px;}.play-interests button{font-size:.75rem;gap:5px;}.play-heading{font-size:.65rem;}.question-column{padding:12px;}.language-row{gap:8px;font-size:.75rem;}.language-row select{padding-left:8px;}.play-equation strong{font-size:1.2rem;}}
   @media(max-width:370px){.math-playground{padding:16px;}.question-pair{grid-template-columns:1fr;}.translation-column{border-left:0;border-top:1px dashed var(--scene-line);}.play-interests svg{width:15px;height:15px;}.language-row>span{gap:4px;}.language-row>span svg{display:none;}}
   @media(prefers-reduced-motion:reduce){.math-playground,.play-interests button{transition:none;}.play-interests button:hover{transform:none;}}
 </style>
