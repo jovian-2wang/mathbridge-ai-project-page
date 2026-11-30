@@ -10,11 +10,13 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
     <a class="demo-link" href={demoUrl} target="_blank" rel="noopener noreferrer">Try the interactive figure</a>
   </header>
   <div class="learning-example" id="full-workflow">
+    <div class="figure-viewport" data-planar-viewport>
+    <div class="figure-sheet">
     <header class="example-header">
       <h4>A math conversation at school and at home</h4>
       <p>One question. Shared understanding.</p>
     </header>
-    <div class="role-cycle" data-full-role-cycle>
+    <div class="role-cycle">
       <svg class="cycle-connectors" aria-hidden="true">
         <defs>
           <marker id="cycle-arrow-student" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#356681" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></marker>
@@ -51,13 +53,16 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
             </ul>
           </figure>
           <p class="next-step">How many points go in each box?</p>
-          <div class="explanation">
-            <h6>Why divide?</h6>
-            <div>
-              <p>A unit rate tells us how much belongs to one unit. Here, divide the total points by the number of minutes.</p>
-              <p class="formula">Points per minute = total points ÷ minutes</p>
-            </div>
-          </div>
+        </div>
+        <div class="answer-bubble"><p>Why do we divide by 6?</p></div>
+        <div class="conversation-reply">
+          <p class="speaker">MathBridge tutor</p>
+          <p>Each box is one minute. Share the 48 points equally across all six boxes. How many points does each box get?</p>
+        </div>
+        <div class="answer-bubble"><p><strong>8 points</strong> in each box.</p></div>
+        <div class="conversation-reply">
+          <p class="speaker">MathBridge tutor</p>
+          <p>Right. Each box represents one minute, so how would you say your answer in points per minute?</p>
         </div>
         <div class="answer-bubble"><p>48 ÷ 6 = <strong>8 points per minute.</strong></p></div>
         <p class="success-feedback"><span aria-hidden="true">✓</span> Correct! Each one-minute box gets 8 points.</p>
@@ -112,85 +117,56 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
         </article>
     </div>
     <p class="example-caption">The same learning exchange informs the teacher and family views. <a href={imageUrl} target="_blank" rel="noopener noreferrer">View the original full-size image</a></p>
+    </div>
+    </div>
   </div>
 </section>
 
 <script>
-  document.querySelectorAll<HTMLElement>("[data-full-role-cycle]").forEach((cycle) => {
+  document.querySelectorAll<HTMLElement>("[data-planar-viewport]").forEach((viewport) => {
+    const sheet = viewport.querySelector<HTMLElement>(".figure-sheet")!;
+    const cycle = sheet.querySelector<HTMLElement>(".role-cycle")!;
     const cards = ["student", "teacher", "parent"].map((role) => cycle.querySelector<HTMLElement>(`.${role}-card`)!);
     const svg = cycle.querySelector<SVGSVGElement>(".cycle-connectors")!;
     const paths = ["student", "teacher", "parent"].map((role) => svg.querySelector<SVGPathElement>(`[data-connection="${role}"]`)!);
+    // A 120-degree circular arc has chord length 2r sin(60 degrees).
+    const arc = (x1: number, y1: number, x2: number, y2: number) => {
+      const radius = Math.hypot(x2 - x1, y2 - y1) / Math.sqrt(3);
+      return `M ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2}`;
+    };
     let frame = 0;
     const layout = () => {
-      const width = cycle.clientWidth;
-      const circular = width >= 1000;
-      cycle.classList.toggle("is-circular", circular);
-      const cardWidth = circular ? Math.min(450, (width - 180) / 2) : width;
-      cards.forEach((card) => {
-        card.style.width = `${cardWidth}px`;
-        card.style.left = "";
-        card.style.top = "";
+      const box = (card: HTMLElement) => ({
+        left: card.offsetLeft, right: card.offsetLeft + card.offsetWidth,
+        top: card.offsetTop, bottom: card.offsetTop + card.offsetHeight,
+        x: card.offsetLeft + card.offsetWidth / 2, y: card.offsetTop + card.offsetHeight / 2,
       });
-      const [studentHeight, teacherHeight, parentHeight] = cards.map((card) => card.offsetHeight);
-      if (circular) {
-        // At 180, 300 and 420 degrees on one circle: exactly 120 degrees apart.
-        const gutter = 38;
-        const leftCenter = gutter + cardWidth / 2;
-        const rightCenter = width - gutter - cardWidth / 2;
-        const radius = (rightCenter - leftCenter) / 1.5;
-        const verticalSeparation = Math.sqrt(3) * radius;
-        // If the full text no longer fits, stack complete panels rather than
-        // overlapping, clipping, or hiding their content.
-        const requiredSeparation = (teacherHeight + parentHeight) / 2 + 64;
-        if (verticalSeparation < requiredSeparation) {
-          cycle.classList.remove("is-circular");
-          cards.forEach((card) => { card.style.width = "100%"; });
-        } else {
-          const centerY = Math.max(teacherHeight / 2 + verticalSeparation / 2 + 32, studentHeight / 2 + 56);
-          const centers = [
-            { x: leftCenter, y: centerY },
-            { x: rightCenter, y: centerY - verticalSeparation / 2 },
-            { x: rightCenter, y: centerY + verticalSeparation / 2 },
-          ];
-          cards.forEach((card, index) => {
-            card.style.left = `${centers[index].x - cardWidth / 2}px`;
-            card.style.top = `${centers[index].y - card.offsetHeight / 2}px`;
-          });
-          cycle.style.height = `${Math.max(...cards.map((card) => parseFloat(card.style.top) + card.offsetHeight)) + 44}px`;
-        }
-      }
-      if (!cycle.classList.contains("is-circular")) cycle.style.height = "";
-      const bounds = cycle.getBoundingClientRect();
-      const box = (card: HTMLElement) => {
-        const r = card.getBoundingClientRect();
-        return { left: r.left - bounds.left, right: r.right - bounds.left, top: r.top - bounds.top, bottom: r.bottom - bounds.top, x: r.left - bounds.left + r.width / 2, y: r.top - bounds.top + r.height / 2 };
-      };
-      const [s, t, p] = cards.map(box);
-      svg.setAttribute("viewBox", `0 0 ${width} ${cycle.offsetHeight}`);
-      if (cycle.classList.contains("is-circular")) {
-        const upperY = Math.min(s.top, t.y) - 64;
-        const lowerY = Math.max(s.bottom, p.bottom) + 24;
-        paths[0].setAttribute("d", `M ${s.x} ${s.top - 12} C ${s.x} ${upperY}, ${t.left - 90} ${upperY}, ${t.left - 12} ${t.y}`);
-        paths[1].setAttribute("d", `M ${t.right + 10} ${t.y} C ${width - 2} ${t.y}, ${width - 2} ${p.y}, ${p.right + 10} ${p.y}`);
-        paths[2].setAttribute("d", `M ${p.left - 12} ${p.y} C ${p.left - 90} ${lowerY}, ${s.x} ${lowerY}, ${s.x} ${s.bottom + 12}`);
-      } else {
-        const x = width / 2;
-        paths[0].setAttribute("d", `M ${x - 28} ${s.bottom + 10} C ${x + 36} ${s.bottom + 10}, ${x + 36} ${t.top - 12}, ${x - 28} ${t.top - 12}`);
-        paths[1].setAttribute("d", `M ${x - 28} ${t.bottom + 10} C ${x + 36} ${t.bottom + 10}, ${x + 36} ${p.top - 12}, ${x - 28} ${p.top - 12}`);
-        paths[2].removeAttribute("d");
-      }
+      const [student, teacher, parent] = cards.map(box);
+      const upperY = Math.min(student.y, teacher.y);
+      const lowerStartY = parent.top + 48;
+      const lowerEndY = Math.min(lowerStartY, student.bottom - 40);
+      svg.setAttribute("viewBox", `0 0 ${cycle.offsetWidth} ${cycle.offsetHeight}`);
+      paths[0].setAttribute("d", arc(student.right + 10, upperY, teacher.left - 12, upperY));
+      paths[1].setAttribute("d", arc(teacher.x, teacher.bottom + 12, parent.x, parent.top - 12));
+      paths[2].setAttribute("d", arc(parent.left - 12, lowerStartY, student.right + 10, lowerEndY));
+      paths.forEach((path) => path.setAttribute("data-arc-angle", "120"));
+      // Keep the original composite figure intact on narrow browser panes.
+      // All three interfaces stay on one plane instead of stacking vertically.
+      const scale = Math.min(1, viewport.clientWidth / sheet.offsetWidth);
+      sheet.style.transform = `scale(${scale})`;
+      viewport.style.height = `${sheet.offsetHeight * scale}px`;
     };
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); };
-    // Cards remain ordinary, fully visible documents if JavaScript is unavailable.
-    new ResizeObserver(schedule).observe(cycle);
+    const observer = new ResizeObserver(schedule);
+    observer.observe(viewport);
+    observer.observe(sheet);
     document.fonts.ready.then(schedule);
-    window.addEventListener("resize", schedule, { passive: true });
     schedule();
   });
 </script>
 
 <style>
-  .prototype { position: relative; width: min(1420px, calc(100vw - 48px)); left: 50%; transform: translateX(-50%); padding-block: clamp(24px, 4vw, 48px); border-bottom: 1px solid var(--mb-line); }
+  .prototype { padding-block: clamp(24px, 4vw, 48px); border-bottom: 1px solid var(--mb-line); }
   .prototype-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; margin-bottom: 20px; }
   h3 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.2; color: var(--mb-ink); }
   .demo-link, .continue-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; background: #204954; color: white; font-size: 1rem; font-weight: 650; line-height: 1.5; text-decoration: none; }
@@ -199,10 +175,12 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
   .example-header { margin-bottom: 26px; }
   .example-header h4 { font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.25 Georgia, serif; letter-spacing: -.02em; }
   .example-header p { margin-top: 8px; color: #506772; }
-  .role-cycle { position: relative; display: grid; gap: 68px; max-width: 600px; margin-inline: auto; }
-  @media (min-width: 1160px) { .role-cycle { max-width: none; } }
-  .role-cycle.is-circular { display: block; max-width: none; }
-  .role-cycle.is-circular > article { position: absolute; }
+  .figure-viewport { position: relative; width: 100%; }
+  .figure-sheet { width: 1000px; transform-origin: top left; }
+  .role-cycle { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; gap: 76px 80px; align-items: start; }
+  .role-cycle > .student-card { grid-column: 1; grid-row: 1 / 3; }
+  .role-cycle > .teacher-card { grid-column: 2; grid-row: 1; }
+  .role-cycle > .parent-card { grid-column: 2; grid-row: 2; }
   .cycle-connectors { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .cycle-connectors > path { fill: none; stroke-width: 2; stroke-linecap: round; }
   .role-cycle > article { position: relative; z-index: 1; }
@@ -221,10 +199,8 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
   .minute-groups span { display: grid; place-items: center; min-height: 44px; border: 1px solid #a0bfce; border-radius: 8px; background: #e3f0f7; color: #254f65; font-size: 1.25rem; font-weight: 650; }
   .minute-groups small { font-size: .875rem; color: #476372; }
   .next-step { font-weight: 650; }
-  .explanation { margin-top: 12px; color: #506772; }
-  .explanation h6 { margin: 0; color: #2b6078; font-size: .9375rem; font-weight: 650; }
-  .explanation > div { margin-top: 8px; padding: 12px 14px; border-left: 2px solid #b8d1df; background: #f5faff; }
-  .formula { margin-top: 8px; color: #203842; font-weight: 600; }
+  .conversation-reply { margin: 18px 0; padding: 14px 16px; border-radius: 10px 10px 10px 2px; background: #f0f7fb; }
+  .conversation-reply > p + p { margin-top: 6px; }
   .answer-bubble { width: fit-content; margin-left: auto; }
   .success-feedback { display: flex; gap: 8px; align-items: baseline; margin-top: 14px; color: #326a54; font-size: .9375rem; font-weight: 600; }
   .success-feedback span { font-size: 1.125rem; }
@@ -244,5 +220,4 @@ const demoUrl = "https://mathbridge-ai-user-testing-kxnpfqdx5vvzhyzuvhrnmw.strea
   .example-caption { margin-top: 24px; padding-top: 16px; border-top: 1px solid #d4e0e1; font-size: .875rem; color: #506772; }
   .example-caption a { display: inline-block; text-underline-offset: 3px; }
   a:focus-visible { outline: 3px solid #176d73; outline-offset: 4px; }
-  @media (max-width: 650px) { .prototype { width: 100%; left: auto; transform: none; } .student-card, .support-card { padding: 18px; } .question-bubble { margin-left: 0; } .card-header h5 { font-size: 1.5rem; } .minute-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
 </style>
