@@ -1,5 +1,6 @@
 ---
 import ArchitectureWorkflow from "../components/ArchitectureWorkflow.astro";
+import CurriculumExplorer from "../components/CurriculumExplorer.astro";
 import { Font } from "astro:assets";
 import MathPlayground from "../components/MathPlayground.astro";
 import RoleVideos from "../components/RoleVideos.astro";
@@ -85,12 +86,12 @@ const teams = [
       <section class="features wrap" id="features">
         <div class="features-heading"><h2>Platform Features</h2></div>
         <ArchitectureWorkflow />
-        <article class="feature-row">
-          <div class="feature-copy"><p class="module-label">02 / CURRICULUM</p><h3>Keep learning connected to class.</h3><p>Connect today’s Grade 6 concepts to official course tasks and instructional materials, or bring a question to Free Math Help. Vocabulary and skill checks help identify where support is needed.</p></div>
-          <div class="curriculum-visual feature-visual"><div class="lesson-spine" aria-hidden="true"></div><span class="visual-label">TODAY’S MATH</span><h4>Ratios &amp; relationships</h4><div class="ratio-pair" aria-label="Two blue quantities and five yellow quantities"><span>● ●</span><span>● ● ● ● ●</span></div><p>Understand the quantities.<br />Explain the relationship.</p><div class="visual-footer">Official materials · Focused skills</div></div>
+        <article class="feature-row curriculum-row" id="curriculum">
+          <div class="feature-copy"><p class="module-label">02 / CURRICULUM</p><h3>The same course. Support at every step.</h3><p>Follow Texas Bluebonnet Learning Grade 6 lesson by lesson. Each question stays connected to its learning objective, vocabulary, step-by-step hints, visuals and feedback. Similar problems reinforce the same skill; prerequisite support leads back to the lesson.</p></div>
+          <CurriculumExplorer />
         </article>
-        <article class="feature-row reverse">
-          <div class="feature-copy"><p class="module-label">03 / LANGUAGE &amp; INTERESTS</p><h3>A familiar way into the mathematics.</h3><p>Learn in English or bilingual mode, listen to questions and hints, and choose up to three interests. Familiar contexts make the same mathematical idea easier to approach.</p></div>
+        <article class="feature-row reverse" id="free-math">
+          <div class="feature-copy"><p class="module-label">03 / FREE MATH HELP</p><h3>Freedom to ask. Room to explore.</h3><p>Students can bring their own math questions, ask why, request another explanation and explore an idea in their own way. Choose familiar contexts and language support, then keep the conversation going at your own pace.</p></div>
           <MathPlayground />
         </article>
         <div class="insight-pair" id="role-support">
@@ -174,6 +175,8 @@ const teams = [
   .features-heading h2 { margin-top: 12px; }
   .feature-row { display: grid; grid-template-columns: 1fr 1fr; gap: 85px; align-items: center; padding: 52px 0; border-bottom: 1px solid var(--mb-line); }
   .feature-row.reverse .feature-copy { order: 2; }
+  .curriculum-row { grid-template-columns: .85fr 1.15fr; gap: 48px; }
+  @media (max-width: 800px) { .curriculum-row { grid-template-columns: 1fr; gap: 28px; } }
   .module-label { color: #b16643; }
   .feature-copy h3,.insight-pair h3 { font-size: 31px; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; margin: 14px 0; }
   .feature-copy p:last-child,.insight-pair article > p:not(.module-label) { font-size: 15px; line-height: 1.8; color: var(--mb-muted); }

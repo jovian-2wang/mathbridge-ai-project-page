@@ -1,0 +1,196 @@
+---
+// Examples are adapted from the project's Bluebonnet G6 Module 2 source-task graph:
+// mathbridge-AI/scripts/build_g6m2_source_task_migration.py (R1A, R2A, R3A).
+// This public illustration checks one step; it does not report mastery or write learning data.
+const lessons = [
+  {
+    id: "paint", label: "Topic 1 · Lesson 1 · Comparing quantities", activity: "Activity 1.2 · Student p. 216",
+    objective: "Name the compared quantities and distinguish part-to-part from part-to-whole ratios.",
+    prerequisite: "Name quantities", target: "Ordered ratios", next: "Equivalent ratios",
+    word: "Part-to-whole ratio", definition: "A comparison between one part and the total. Keep both quantity labels in the requested order.",
+    review: "The whole includes every part. Combine both paint colours before comparing one colour with all the paint.",
+    hints: ["Name the two paint quantities. Which one must come first?", "Is the second quantity another colour, or all the paint?", "Use the cups to count each colour and the total. Keep the quantity labels when writing the ratio."],
+    unit: "blue : all paint", answer: "2:7", explanation: "2 blue parts : 7 total parts",
+    question: "The paint mixture uses 2 blue parts and 5 yellow parts. Write the ratio of blue paint to all the paint.",
+    similar: { question: "A new mixture has 3 blue parts and 4 yellow parts. Write blue : all paint.", answer: "3:7", explanation: "3 blue parts : 7 total parts", a:3, b:4 },
+    a:2, b:5,
+  },
+  {
+    id: "muffins", label: "Topic 1 · Lesson 3 · Equivalent ratios", activity: "Activity 3.1 · Student pp. 243–244",
+    objective: "Draw corresponding groups and scale both quantities together, including partial groups.",
+    prerequisite: "Equal groups", target: "Scale both quantities", next: "Fractional groups",
+    word: "Scale factor", definition: "The same multiplier applied to both quantities in an equivalent relationship.",
+    review: "One combo feeds 4 people. Half a combo feeds half as many people. Keep the same people-per-combo relationship.",
+    hints: ["What two quantities must your drawing connect?", "Start with one combo and its 4 matching people. How many full combos fit, and how many people remain?", "Repeat or partition the four-muffin group. Use the same scale factor for combos and people."],
+    unit: "combos", answer: "1.5", explanation: "1½ combos feed 6 people",
+    question: "One combo contains 4 muffins and feeds 4 people. How many combos are needed for 6 friends? Explain with the model.",
+    similar: { question: "Using the same 4-person combo, how many combos are needed for 10 friends?", answer: "2.5", explanation: "2½ combos feed 10 people", a:4, b:10 },
+    a:4, b:6,
+  },
+  {
+    id: "detergent", label: "Topic 3 · Lesson 2 · Unit rates", activity: "Activity 2.1 · Student pp. 416–418",
+    objective: "Find a unit rate with labelled units and choose the rate orientation that answers the question.",
+    prerequisite: "Division & units", target: "Dollars per ounce", next: "Compare value",
+    word: "Per", definition: "For each one. Dollars per fluid ounce means the price of one fluid ounce, not ounces for one dollar.",
+    review: "Decide which quantity should become 1. Divide price by volume to find the cost of one fluid ounce.",
+    hints: ["Are you finding dollars for one ounce, or ounces for one dollar?", "Use the strip model to match total price with total fluid ounces.", "Divide dollars by fluid ounces. Keep both units in your answer and explain what the quotient means."],
+    unit: "dollars / fl oz", answer: "0.375", explanation: "$9.75 ÷ 26 = $0.375 per fl oz",
+    question: "The larger detergent bottle costs $9.75 for 26 fluid ounces. Find its cost per fluid ounce.",
+    similar: { question: "Another bottle costs $8 for 20 fluid ounces. Find its cost per fluid ounce using the same method.", answer: "0.4", explanation: "$8 ÷ 20 = $0.40 per fl oz", a:8, b:20 },
+    a:9.75, b:26,
+  },
+];
+---
+<section class="course-explorer" aria-labelledby="course-explorer-title">
+  <header class="course-topline"><span>COURSE-ALIGNED LEARNING</span><span class="grade-chip">Texas · Grade 6</span></header>
+  <h4 id="course-explorer-title">One lesson. Every step connected.</h4>
+  <label class="lesson-picker" for="course-lesson">Choose a course lesson</label>
+  <select id="course-lesson">{lessons.map(lesson => <option value={lesson.id}>{lesson.label}</option>)}</select>
+  <div class="course-binding">
+    <div><span>Bluebonnet Learning · Module 2: Relating Quantities</span><a href="https://bluebonnet.tea.texas.gov/" target="_blank" rel="noopener noreferrer">Course materials ↗</a></div>
+    <strong data-course-activity>{lessons[0].activity}</strong>
+    <p data-course-objective>{lessons[0].objective}</p>
+  </div>
+  <p class="alignment-caption">Course task → skill → hints &amp; visuals → feedback → related practice.</p>
+  <ol class="skill-path" aria-label="Connected skills">
+    <li><span>Build on</span><strong data-prerequisite>{lessons[0].prerequisite}</strong></li>
+    <li class="current-skill"><span>Practice now</span><strong data-target>{lessons[0].target}</strong></li>
+    <li><span>Connect to</span><strong data-next>{lessons[0].next}</strong></li>
+  </ol>
+  <div class="course-tabs" role="tablist" aria-label="Learning support">
+    <button type="button" role="tab" id="course-tab-visual" aria-controls="course-panel-visual" aria-selected="true" tabindex="0" data-support="visual">Visual model</button>
+    <button type="button" role="tab" id="course-tab-vocabulary" aria-controls="course-panel-vocabulary" aria-selected="false" tabindex="-1" data-support="vocabulary">Vocabulary</button>
+    <button type="button" role="tab" id="course-tab-review" aria-controls="course-panel-review" aria-selected="false" tabindex="-1" data-support="review">Build the basics</button>
+  </div>
+  <div class="course-support">
+    <div id="course-panel-visual" role="tabpanel" aria-labelledby="course-tab-visual" tabindex="0">
+      <div data-model="paint"><div class="paint-row"><span>Blue</span><div data-blue-cups class="paint-cups"></div></div><div class="paint-row"><span>Yellow</span><div data-yellow-cups class="paint-cups yellow-cups"></div></div><p class="model-caption">Two colours. One whole mixture.</p></div>
+      <div data-model="muffins" hidden><div class="combo-box"><span>1 combo</span><div class="muffin-group" aria-label="Four muffins">{[1,2,3,4].map(()=> <svg viewBox="0 0 40 44" aria-hidden="true"><path d="M8 21H32L28 39H12Z" fill="#d6a36d" stroke="#9c7148"/><path d="M7 23C0 11 9 6 15 9C20 0 33 7 32 13C42 14 38 26 30 24Z" fill="#ae764b"/><path d="M15 27L16 35M24 27L23 35" stroke="#f9e5c9" stroke-width="2"/></svg>)}</div><strong>4 people</strong></div><div class="people-target"><span>Friends to feed</span><strong data-people>6</strong></div><p class="model-caption">Repeat or split the same combo. Keep people and muffins paired.</p></div>
+      <div data-model="detergent" hidden><div class="bottle-model"><svg viewBox="0 0 90 120" aria-hidden="true"><path d="M31 23V10H59V23L70 31L77 101Q77 112 65 112H23Q12 112 14 100L20 35Z" fill="#a3c6b4" stroke="#426b57" stroke-width="2"/><path d="M55 36Q70 42 65 63H55Z" fill="#fff"/><rect x="29" y="5" width="32" height="12" rx="3" fill="#426b57"/><rect x="25" y="64" width="38" height="28" rx="4" fill="#eef5e7"/></svg><div><strong data-price>$9.75</strong><span data-volume>26 fl oz</span></div></div><div class="unit-strip"><span data-total-price>$9.75</span><span>÷</span><span data-total-volume>26 fl oz</span><span>→</span><strong>? / 1 fl oz</strong></div><p class="model-caption">Match the total cost with the total volume, then find the cost for one.</p></div>
+    </div>
+    <div id="course-panel-vocabulary" role="tabpanel" aria-labelledby="course-tab-vocabulary" tabindex="0" hidden><p class="support-eyebrow">WORDS FOR THIS TASK</p><h5 data-word>{lessons[0].word}</h5><p data-definition>{lessons[0].definition}</p></div>
+    <div id="course-panel-review" role="tabpanel" aria-labelledby="course-tab-review" tabindex="0" hidden><p class="support-eyebrow">A FOUNDATION TO RETURN TO</p><h5 data-review-title>{lessons[0].prerequisite}</h5><p data-review>{lessons[0].review}</p></div>
+  </div>
+  <form class="course-check" novalidate>
+    <div class="check-heading"><h5>One step from the course task</h5><span data-check-state>Ready to try</span></div>
+    <p class="course-question">{lessons[0].question}</p>
+    <label for="course-answer">Your answer <span data-answer-unit>· {lessons[0].unit}</span></label>
+    <div class="answer-controls"><input id="course-answer" name="answer" type="text" autocomplete="off" aria-describedby="course-check-feedback" placeholder="Use a:b"/><button type="submit">Check</button></div>
+    <p id="course-check-feedback" class="check-feedback" role="status" aria-live="polite"></p>
+  </form>
+  <div class="course-actions"><button type="button" class="course-hint" aria-expanded="false" aria-controls="course-hint-text">Give me a hint</button><button type="button" class="course-similar">Similar problem</button></div>
+  <p id="course-hint-text" class="hint-text" hidden></p>
+  <p class="course-attribution">Adapted from TEA Bluebonnet Learning, Grade 6, Module 2 · CC BY-NC 4.0. MathBridge provides the linked support and related practice shown here.</p>
+  <script type="application/json" is:inline data-course-lessons set:html={JSON.stringify(lessons).replace(/</g, "\\u003c")} />
+</section>
+<script>
+  type Practice = {question:string;answer:string;explanation:string;a:number;b:number};
+  type Lesson = Practice & {id:string;label:string;activity:string;objective:string;prerequisite:string;target:string;next:string;word:string;definition:string;review:string;hints:string[];unit:string;similar:Practice};
+  document.querySelectorAll<HTMLElement>('.course-explorer').forEach(root=>{
+    const lessons:Lesson[]=JSON.parse(root.querySelector('[data-course-lessons]')!.textContent!);
+    const select=root.querySelector<HTMLSelectElement>('#course-lesson')!,answer=root.querySelector<HTMLInputElement>('#course-answer')!;
+    const feedback=root.querySelector<HTMLElement>('.check-feedback')!,hint=root.querySelector<HTMLElement>('.hint-text')!,hintButton=root.querySelector<HTMLButtonElement>('.course-hint')!;
+    const tabs=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-support]'));
+    let lesson=lessons[0],similar=false,hintIndex=0;
+    const text=(selector:string,value:string)=>{root.querySelector(selector)!.textContent=value;};
+    const chooseSupport=(tab:HTMLButtonElement)=>{
+      tabs.forEach(button=>{const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});
+      root.querySelectorAll<HTMLElement>('[role="tabpanel"]').forEach(panel=>{panel.hidden=panel.id!==tab.getAttribute('aria-controls');});
+    };
+    tabs.forEach((tab,index)=>{
+      tab.addEventListener('click',()=>chooseSupport(tab));
+      tab.addEventListener('keydown',event=>{let next:number;if(event.key==='ArrowRight')next=(index+1)%tabs.length;else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;event.preventDefault();chooseSupport(tabs[next]);tabs[next].focus();});
+    });
+    const render=()=>{
+      const task=similar?lesson.similar:lesson;
+      text('[data-course-activity]',lesson.activity);text('[data-course-objective]',lesson.objective);
+      text('[data-prerequisite]',lesson.prerequisite);text('[data-target]',lesson.target);text('[data-next]',lesson.next);
+      text('[data-word]',lesson.word);text('[data-definition]',lesson.definition);text('[data-review-title]',lesson.prerequisite);text('[data-review]',lesson.review);
+      text('.check-heading h5',similar?'Related practice · same course skill':'One step from the course task');text('.course-question',task.question);text('[data-answer-unit]',`· ${lesson.unit}`);text('[data-check-state]','Ready to try');
+      root.querySelectorAll<HTMLElement>('[data-model]').forEach(model=>{model.hidden=model.dataset.model!==lesson.id;});
+      if(lesson.id==='paint'){
+        [['[data-blue-cups]',task.a],['[data-yellow-cups]',task.b]].forEach(([selector,count])=>{const row=root.querySelector(String(selector))!;row.replaceChildren();for(let i=0;i<Number(count);i++){const cup=document.createElement('span');cup.className='paint-cup';cup.setAttribute('aria-hidden','true');row.append(cup);}row.setAttribute('aria-label',`${count} ${String(selector).includes('blue')?'blue':'yellow'} parts`);});
+      }else if(lesson.id==='muffins')text('[data-people]',String(task.b));
+      else{const price=`$${task.a.toFixed(2)}`,volume=`${task.b} fl oz`;text('[data-price]',price);text('[data-total-price]',price);text('[data-volume]',volume);text('[data-total-volume]',volume);}
+      answer.value='';answer.placeholder=lesson.id==='paint'?'Use a:b':'Enter a number or fraction';answer.removeAttribute('aria-invalid');feedback.textContent='';feedback.removeAttribute('data-state');
+      hintIndex=0;hint.hidden=true;hint.textContent='';hintButton.setAttribute('aria-expanded','false');hintButton.textContent='Give me a hint';chooseSupport(tabs[0]);
+    };
+    const parseNumber=(value:string)=>{const pieces=value.split('/');if(pieces.length===2&&pieces.every(part=>part.trim()!==''&&Number.isFinite(Number(part)))&&Number(pieces[1])!==0)return Number(pieces[0])/Number(pieces[1]);return pieces.length===1&&value.trim()!==''?Number(value):NaN;};
+    select.addEventListener('change',()=>{lesson=lessons.find(item=>item.id===select.value)!;similar=false;render();});
+    root.querySelector('.course-similar')!.addEventListener('click',()=>{similar=!similar;render();});
+    hintButton.addEventListener('click',()=>{hint.hidden=false;hint.textContent=`Hint ${hintIndex+1} · ${lesson.hints[hintIndex]}`;hintButton.setAttribute('aria-expanded','true');hintIndex=(hintIndex+1)%lesson.hints.length;hintButton.textContent=hintIndex===0?'Review hints':'Next hint';});
+    answer.addEventListener('input',()=>{feedback.textContent='';feedback.removeAttribute('data-state');answer.removeAttribute('aria-invalid');text('[data-check-state]','Ready to try');});
+    root.querySelector('form')!.addEventListener('submit',event=>{
+      event.preventDefault();const task=similar?lesson.similar:lesson,value=answer.value.trim();
+      if(!value){feedback.textContent='Enter an answer to check this step.';feedback.dataset.state='retry';answer.setAttribute('aria-invalid','true');return;}
+      let correct=false;
+      if(lesson.id==='paint'){const pair=value.replace(/\s/g,'').split(':').map(Number),expected=task.answer.split(':').map(Number);correct=pair.length===2&&pair.every(Number.isFinite)&&pair.every(n=>n>0)&&Math.abs(pair[0]/pair[1]-expected[0]/expected[1])<1e-8;}
+      else correct=Math.abs(parseNumber(value)-Number(task.answer))<1e-8;
+      feedback.textContent=correct?`Correct for this step: ${task.explanation}. Now explain how the model shows it.`:'Not quite. Check the quantities and units, then use a hint to try again.';
+      feedback.dataset.state=correct?'correct':'retry';answer.setAttribute('aria-invalid',String(!correct));text('[data-check-state]',correct?'Step checked':'Try again');
+    });render();
+  });
+</script>
+<style>
+  .course-explorer { min-width:0; padding:24px; border:1px solid #d1dfc5; border-radius:22px; background:#eaf1e1; box-shadow:8px 10px 0 #d3dfc7; color:#203c36; font-size:1rem; line-height:1.5; }
+  .course-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#46654d; font-size:.875rem; font-weight:700; }
+  .course-topline > span:first-child { letter-spacing:.06em; }
+  .grade-chip { padding:4px 10px; border:1px solid #c6d6bc; border-radius:20px; background:#f8fbf5; white-space:nowrap; }
+  .course-explorer h4 { font-size:1.65rem; line-height:1.2; letter-spacing:-.025em; font-weight:700; margin:16px 0 20px; }
+  .lesson-picker { display:block; margin-bottom:6px; font-size:.875rem; font-weight:650; }
+  .course-explorer select { width:100%; border:1px solid #b8cbb0; border-radius:9px; padding:11px 36px 11px 12px; background-color:#fff; color:#203c36; font:inherit; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2346654d' stroke-width='1.5'/%3E%3C/svg%3E"); background-size:16px; background-position:right 12px center; background-repeat:no-repeat; appearance:none; }
+  .course-binding { margin-top:14px; padding:13px 14px; border:1px solid #c5d4bd; border-radius:10px; background:#f8fbf5; }
+  .course-binding > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px 12px; font-size:.8125rem; color:#526b5b; }
+  .course-binding a { color:#345b44; font-weight:650; text-underline-offset:3px; }
+  .course-binding > strong { display:block; font-size:.9375rem; margin:8px 0 4px; }
+  .course-binding p { font-size:.875rem; line-height:1.5; color:#526b5b; }
+  .alignment-caption { font-size:.9375rem; line-height:1.5; font-weight:600; margin:12px 0 0; color:#345b44; }
+  .skill-path { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; padding:0; margin:20px 0; list-style:none; position:relative; }
+  .skill-path:before { content:""; position:absolute; top:50%; left:5%; right:5%; height:1px; background:#a7bca0; }
+  .skill-path li { position:relative; padding:10px 8px; border:1px solid #c4d2ba; border-radius:9px; background:#f7faf3; text-align:center; }
+  .skill-path span { display:block; font-size:.875rem; color:#59705b; }
+  .skill-path strong { display:block; font-size:.875rem; font-weight:700; line-height:1.35; margin-top:5px; }
+  .skill-path .current-skill { border-color:#446c4c; background:#e0ecd5; box-shadow:0 0 0 2px #446c4c12; }
+  .course-tabs { display:flex; gap:3px; padding:4px; border:1px solid #cad8c1; border-radius:10px; background:#dfe8d7; }
+  .course-tabs button { flex:1; min-width:0; min-height:42px; padding:6px 4px; font-family:inherit; font-size:.875rem; line-height:1.3; font-weight:650; border:0; border-radius:7px; color:#426048; background:transparent; cursor:pointer; }
+  .course-tabs button[aria-selected=true] { color:#203c36; background:white; box-shadow:0 1px 3px #253d241a; }
+  .course-support { margin:12px 0 18px; padding:18px 14px; background:#fff; border:1px solid #d4dfcb; border-radius:12px; min-height:230px; display:grid; align-items:center; }
+  .course-explorer [hidden] { display:none; }
+  .model-caption { font-size:.875rem; line-height:1.5; color:#596e5d; margin:16px 0 0; }
+  .paint-row { display:grid; grid-template-columns:56px 1fr; gap:10px; align-items:center; margin:14px 0; font-size:.875rem; font-weight:650; }
+  .paint-cups { display:flex; flex-wrap:wrap; gap:8px; }
+  .paint-cups :global(.paint-cup) { display:block; width:29px; height:35px; background:#6c9eb4; border:2px solid #3d6d85; clip-path:polygon(0 0,100% 0,86% 100%,14% 100%); }
+  .yellow-cups :global(.paint-cup) { background:#e9c467; border-color:#bb903f; }
+  .combo-box { padding:12px; border:1px dashed #b6c8a9; border-radius:9px; text-align:center; background:#f6f9ef; font-size:.875rem; }
+  .muffin-group { display:flex; justify-content:center; gap:6px; margin:8px 0; }
+  .muffin-group svg { width:42px; height:46px; }
+  .people-target { display:flex; justify-content:center; align-items:center; gap:16px; margin:14px 0 0; }
+  .people-target strong { font-size:1.75rem; }
+  .bottle-model { display:flex; align-items:center; justify-content:center; gap:20px; }
+  .bottle-model svg { width:72px; height:96px; }
+  .bottle-model strong,.bottle-model span { display:block; }
+  .bottle-model strong { font-size:1.5rem; }.bottle-model span { color:#526b5b; }
+  .unit-strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:9px; padding:10px 0 0; font-size:.875rem; }
+  .course-attribution { margin:14px 0 0; font-size:.8125rem; line-height:1.5; color:#526b5b; }
+  .support-eyebrow { color:#59705b; font-size:.875rem; font-weight:700; line-height:1.5; margin-bottom:10px; }
+  .course-support h5 { font-size:1.25rem; font-weight:700; margin:0 0 8px; }
+  .course-support p:not(.model-caption):not(.support-eyebrow) { font-size:1rem; line-height:1.6; }
+  .check-heading { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .check-heading h5 { font-size:1.125rem; font-weight:750; }
+  .check-heading span { color:#526b5b; font-size:.875rem; }
+  .course-question { font-size:1rem; line-height:1.6; margin:0 0 14px; }
+  .course-check label { display:block; font-size:.875rem; font-weight:650; margin:0 0 6px; }
+  .course-check label span { color:#59705b; font-weight:450; }
+  .answer-controls { display:flex; gap:8px; }
+  .answer-controls input { min-width:0; width:100%; border:1px solid #b7c9af; border-radius:8px; background:#fff; padding:10px 12px; font:inherit; }
+  .answer-controls button { border:1px solid #345b44; border-radius:8px; padding:10px 18px; background:#345b44; color:#fff; font-family:inherit; font-size:1rem; line-height:1.5; font-weight:650; cursor:pointer; }
+  .check-feedback { margin:0; font-size:.9375rem; line-height:1.5; }
+  .check-feedback:not(:empty) { margin-top:12px; padding:10px 12px; border-radius:8px; }
+  .check-feedback[data-state=correct] { background:#dcebd5; color:#27583e; }
+  .check-feedback[data-state=retry] { background:#fff3df; color:#795224; }
+  .course-actions { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 14px; margin-top:12px; }
+  .course-actions button { min-height:44px; border:0; padding:6px 0; background:transparent; color:#345b44; font-size:.9375rem; font-weight:700; font-family:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:4px; }
+  .hint-text { margin:8px 0 0; padding:12px 14px; background:#f7faf3; border-left:2px solid #6c8f60; font-size:.9375rem; line-height:1.6; }
+  .course-explorer :focus-visible { outline:3px solid #6f945b; outline-offset:3px; }
+  @media(max-width:500px) { .course-explorer { padding:18px; box-shadow:5px 6px 0 #d3dfc7; } .skill-path { gap:8px; } .skill-path li { padding:8px 4px; } .course-support { padding:16px 10px; } }
+</style>
